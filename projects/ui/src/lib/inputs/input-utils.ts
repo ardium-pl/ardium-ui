@@ -1,4 +1,5 @@
-import { ElementRef, Signal, WritableSignal, computed, effect } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
+import { ElementRef, PLATFORM_ID, Signal, WritableSignal, afterNextRender, computed, effect, inject } from '@angular/core';
 import { isAnyString, isDefined, isNull } from 'simple-bool';
 import { Nullable } from '../types/utility.types';
 
@@ -10,6 +11,8 @@ export interface InputModelHost {
   readonly textInputEl: Signal<ElementRef<HTMLInputElement> | undefined>;
 }
 export class InputModel {
+  protected readonly _platformId = inject(PLATFORM_ID);
+
   constructor(protected readonly _ardHostCmp: InputModelHost) {
     effect(() => {
       this._validateWrittenValue(this._ardHostCmp.value());
@@ -47,16 +50,20 @@ export class InputModel {
 
   //! input element
   protected _updateInputElement() {
-    const el = this._ardHostCmp.textInputEl()?.nativeElement;
-    if (!el) return;
-    const caretPos = this.caretPos;
-    el.value = this.stringValue();
-    this.caretPos = caretPos;
+    afterNextRender(() => {
+      const el = this._ardHostCmp.textInputEl()?.nativeElement;
+      if (!el) return;
+      const caretPos = this.caretPos;
+      el.value = this.stringValue();
+      this.caretPos = caretPos;
+    });
   }
   get caretPos(): number {
+    if (!isPlatformBrowser(this._platformId)) return this.stringValue().length;
     return this._ardHostCmp.textInputEl()?.nativeElement.selectionEnd ?? this.stringValue().length;
   }
   set caretPos(pos: number) {
+    if (!isPlatformBrowser(this._platformId)) return;
     this._ardHostCmp.textInputEl()?.nativeElement.setSelectionRange(pos, pos);
   }
   //! constraints
@@ -74,6 +81,7 @@ export class InputModel {
 export class AutocompleteInputModel extends InputModel {
   setSelection(from: number | null, to: number | null): void;
   setSelection(from: number | null, to?: number | null): void {
+    if (!isPlatformBrowser(this._platformId)) return;
     to = to ?? this._ardHostCmp.value().length ?? Infinity;
     this._ardHostCmp.textInputEl()?.nativeElement.setSelectionRange(from, to);
   }

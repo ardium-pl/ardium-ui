@@ -1,4 +1,5 @@
-import { computed, effect, ElementRef, Signal, WritableSignal } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
+import { computed, effect, ElementRef, inject, PLATFORM_ID, Signal, WritableSignal } from '@angular/core';
 import { isAnyString, isDefined, isNull } from 'simple-bool';
 import { Nullable } from '../../types/utility.types';
 import { RegExpTransformer } from '../input-transformers';
@@ -11,6 +12,8 @@ export interface HexInputModelHost {
   readonly textInputEl: Signal<ElementRef<HTMLInputElement> | undefined>;
 }
 export class HexInputModel {
+  private readonly _platformId = inject(PLATFORM_ID);
+
   constructor(protected readonly _hostComp: HexInputModelHost) {
     effect(() => {
       this._validateWrittenValue();
@@ -60,6 +63,8 @@ export class HexInputModel {
 
   //! input element methods
   private _updateInputElement() {
+    if (!isPlatformBrowser(this._platformId)) return;
+
     const el = this._hostComp.textInputEl()?.nativeElement;
     if (!el) return;
     const caretPos = this.caretPos;

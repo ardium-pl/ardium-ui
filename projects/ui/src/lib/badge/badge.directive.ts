@@ -1,14 +1,15 @@
 import {
-    AfterViewInit,
-    Directive,
-    ElementRef,
-    OnChanges,
-    OnDestroy,
-    Renderer2,
-    computed,
-    inject,
-    input,
-    signal,
+  AfterViewInit,
+  Directive,
+  ElementRef,
+  OnChanges,
+  OnDestroy,
+  Renderer2,
+  afterNextRender,
+  computed,
+  inject,
+  input,
+  signal,
 } from '@angular/core';
 import { BooleanLike, coerceBooleanProperty } from '@ardium-pl/devkit';
 import { ComponentColor } from '../types/colors.types';
@@ -99,21 +100,27 @@ export class ArdiumBadgeDirective implements OnChanges, AfterViewInit, OnDestroy
 
   private readonly _badgeElement = signal<Nullable<HTMLElement>>(undefined);
   ngOnChanges(): void {
-    if (this._badgeElement()) {
-      this._renderer.removeChild(this._elRef.nativeElement, this._badgeElement());
-    }
-    const element = this._createBadgeElement();
-    this._badgeElement.set(element);
-    this._renderer.appendChild(this._elRef.nativeElement, element);
+    afterNextRender(() => {
+      if (this._badgeElement()) {
+        this._renderer.removeChild(this._elRef.nativeElement, this._badgeElement());
+      }
+      const element = this._createBadgeElement();
+      this._badgeElement.set(element);
+      this._renderer.appendChild(this._elRef.nativeElement, element);
+    });
   }
 
   ngAfterViewInit(): void {
-    this._renderer.addClass(this._elRef.nativeElement, 'ard-badge-host');
+    afterNextRender(() => {
+      this._renderer.addClass(this._elRef.nativeElement, 'ard-badge-host');
+    });
   }
   ngOnDestroy(): void {
-    if (this._badgeElement()) {
-      this._renderer.removeChild(this._elRef.nativeElement, this._badgeElement());
-    }
-    this._renderer.removeClass(this._elRef.nativeElement, 'ard-badge-host');
+    afterNextRender(() => {
+      if (this._badgeElement()) {
+        this._renderer.removeChild(this._elRef.nativeElement, this._badgeElement());
+      }
+      this._renderer.removeClass(this._elRef.nativeElement, 'ard-badge-host');
+    });
   }
 }

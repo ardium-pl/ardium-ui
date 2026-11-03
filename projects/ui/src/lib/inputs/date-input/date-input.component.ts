@@ -1,3 +1,4 @@
+import { isPlatformBrowser } from '@angular/common';
 import {
   AfterViewInit,
   ChangeDetectionStrategy,
@@ -161,6 +162,8 @@ export class ArdiumDateInputComponent extends _AbstractDateInput<Date> implement
     }
   }
   private _setDateInputAttributes() {
+    if (!isPlatformBrowser(this._platformId)) return;
+
     const input = this.dateInput()?.nativeElement;
     if (!input) return;
     const attributes: Record<string, string> = {

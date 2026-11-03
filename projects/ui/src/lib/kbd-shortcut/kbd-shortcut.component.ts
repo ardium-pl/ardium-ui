@@ -1,13 +1,15 @@
+import { isPlatformBrowser } from '@angular/common';
 import {
-    AfterViewInit,
-    ChangeDetectionStrategy,
-    Component,
-    ElementRef,
-    ViewEncapsulation,
-    computed,
-    inject,
-    input,
-    viewChild,
+  AfterViewInit,
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  PLATFORM_ID,
+  ViewEncapsulation,
+  computed,
+  inject,
+  input,
+  viewChild,
 } from '@angular/core';
 import { BooleanLike, coerceArrayProperty, coerceBooleanProperty } from '@ardium-pl/devkit';
 import { ARD_KBD_DEFAULTS } from '../kbd/kbd.defaults';
@@ -26,10 +28,12 @@ import { ARD_KBD_SHORTCUT_DEFAULTS } from './kbd-shortcut.defaults';
 export class ArdiumKbdShortcutComponent implements AfterViewInit {
   protected readonly _KBD_DEFAULTS = inject(ARD_KBD_DEFAULTS);
   protected readonly _DEFAULTS = inject(ARD_KBD_SHORTCUT_DEFAULTS);
+  private readonly _platformId = inject(PLATFORM_ID);
 
   readonly contentWrapper = viewChild<ElementRef<HTMLElement>>('contentWrapperEl');
 
   ngAfterViewInit(): void {
+    if (!isPlatformBrowser(this._platformId)) return;
     if (!this.keys() && !this.contentWrapper()?.nativeElement.innerText) {
       throw new Error(`ARD-FT5040: Using <ard-kbd-shortcut> without specifying the [keys] field is not allowed.`);
     }

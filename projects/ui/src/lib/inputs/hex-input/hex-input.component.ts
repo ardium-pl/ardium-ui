@@ -166,6 +166,8 @@ export class ArdiumHexInputComponent
 
   //! helpers
   protected _setInputAttributes() {
+    if (!isPlatformBrowser(this._platformId)) return;
+    
     const input = this.textInputEl()!.nativeElement;
     const attributes: Record<string, string> = {
       type: 'text',

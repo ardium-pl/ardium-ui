@@ -1,13 +1,14 @@
 import {
-    AfterViewInit,
-    ChangeDetectionStrategy,
-    Component,
-    ElementRef,
-    ViewEncapsulation,
-    computed,
-    inject,
-    input,
-    viewChild,
+  AfterViewInit,
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  ViewEncapsulation,
+  afterNextRender,
+  computed,
+  inject,
+  input,
+  viewChild,
 } from '@angular/core';
 import { BooleanLike, coerceBooleanProperty } from '@ardium-pl/devkit';
 import { FormElementAppearance } from './../types/theming.types';
@@ -27,9 +28,11 @@ export class ArdiumKbdComponent implements AfterViewInit {
   readonly contentWrapper = viewChild<ElementRef<HTMLElement>>('contentWrapperEl');
 
   ngAfterViewInit(): void {
-    if (!this.key() && !this.contentWrapper()!.nativeElement.innerText) {
-      throw new Error(`ARD-FT5030: Using <ard-kbd> without specifying the [key] field is not allowed.`);
-    }
+    afterNextRender(() => {
+      if (!this.key() && !this.contentWrapper()?.nativeElement?.innerText) {
+        throw new Error(`ARD-FT5030: Using <ard-kbd> without specifying the [key] field is not allowed.`);
+      }
+    });
   }
 
   readonly key = input<string>('');

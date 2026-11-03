@@ -1,6 +1,7 @@
 import { AutofillMonitor } from '@angular/cdk/text-field';
 import { isPlatformBrowser } from '@angular/common';
 import {
+  afterNextRender,
   AfterViewInit,
   ChangeDetectionStrategy,
   Component,
@@ -117,23 +118,27 @@ export class ArdiumDigitInputComponent
 
   private _autoFillSubs: Subscription[] = [];
   private _subscribeToAutoFillOnInputs() {
-    const inputs = this.inputs();
-    for (const input of inputs) {
-      const sub = this._autoFillMonitor.monitor(input).subscribe(event => {
-        this.isAutofilled.set(event.isAutofilled);
-      });
-      this._autoFillSubs.push(sub);
-    }
+    afterNextRender(() => {
+      const inputs = this.inputs();
+      for (const input of inputs) {
+        const sub = this._autoFillMonitor.monitor(input).subscribe(event => {
+          this.isAutofilled.set(event.isAutofilled);
+        });
+        this._autoFillSubs.push(sub);
+      }
+    });
   }
 
   private _unsubscribeFromAutoFill() {
-    const inputs = this.inputs();
-    for (const input of inputs) {
-      this._autoFillMonitor.stopMonitoring(input);
-    }
-    for (const sub of this._autoFillSubs) {
-      sub.unsubscribe();
-    }
+    afterNextRender(() => {
+      const inputs = this.inputs();
+      for (const input of inputs) {
+        this._autoFillMonitor.stopMonitoring(input);
+      }
+      for (const sub of this._autoFillSubs) {
+        sub.unsubscribe();
+      }
+    });
   }
 
   override ngOnDestroy(): void {
@@ -209,6 +214,7 @@ export class ArdiumDigitInputComponent
     this._handleMultiDigitChange(value, index);
   }
   onInput(event: Event, index: number): void {
+    if (!isPlatformBrowser(this._platformId)) return;
     if (this.disabled() || this.readonly()) return;
 
     const value = (event.target as HTMLInputElement).value;
@@ -245,6 +251,7 @@ export class ArdiumDigitInputComponent
   focusByIndex(index: number, tryFocusingNext?: boolean, direction?: 1 | -1): boolean {
     if (!isPlatformBrowser(this._platformId)) return false;
     if (index < 0 || index >= this.inputs().length) return false;
+
     const nextEl = this.inputs()[index]?.nativeElement;
     if (!nextEl) return false;
 
@@ -259,6 +266,7 @@ export class ArdiumDigitInputComponent
   }
   //focus, blur, change
   onFocusMaster(event: FocusEvent, index: number): void {
+    if (!isPlatformBrowser(this._platformId)) return;
     if (this.disabled() || this.readonly()) return;
 
     this.focusIndexEvent.emit(index);

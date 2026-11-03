@@ -1,4 +1,5 @@
-import { effect, ElementRef, Signal, signal, untracked } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
+import { effect, ElementRef, inject, PLATFORM_ID, Signal, signal, untracked } from '@angular/core';
 import { isDefined } from 'simple-bool';
 import { ArdTransformer } from '../input-transformers';
 import { ArdNumberInputMinMaxBehavior } from './number-input.types';
@@ -16,6 +17,8 @@ export interface NumberInputModelHost {
 }
 
 export class NumberInputModel {
+  private readonly _platformId = inject(PLATFORM_ID);
+
   constructor(protected readonly _ardHostCmp: NumberInputModelHost) {
     effect(() => {
       this._updateInputEl();
@@ -175,14 +178,18 @@ export class NumberInputModel {
 
   //! input element
   get caretPos(): number {
+    if (!isPlatformBrowser(this._platformId)) return this._inputValue().length;
     return this._ardHostCmp.inputEl()?.nativeElement.selectionEnd ?? this._inputValue().length;
   }
   set caretPos(pos: number) {
+    if (!isPlatformBrowser(this._platformId)) return;
     const el = this._ardHostCmp.inputEl()?.nativeElement;
     el?.setSelectionRange(pos, pos);
   }
 
   private _updateInputEl(): void {
+    if (!isPlatformBrowser(this._platformId)) return;
+    
     let v = this._inputValue();
     const sep = this._ardHostCmp.decimalSeparator();
     if (sep && sep !== '.') {

@@ -1,5 +1,6 @@
 import { Overlay, OverlayConfig, OverlayRef, ScrollStrategyOptions } from '@angular/cdk/overlay';
 import { TemplatePortal } from '@angular/cdk/portal';
+import { isPlatformBrowser } from '@angular/common';
 import {
   AfterViewInit,
   ChangeDetectionStrategy,
@@ -12,6 +13,7 @@ import {
   OnChanges,
   OnDestroy,
   OnInit,
+  PLATFORM_ID,
   SimpleChanges,
   TemplateRef,
   ViewContainerRef,
@@ -105,6 +107,8 @@ export class ArdiumSelectComponent
     ItemStorageHost,
     Omit<FormValueControl<unknown[] | null>, 'readonly' | 'disabled' | 'required'>
 {
+  private readonly _platformId = inject(PLATFORM_ID);
+
   protected override readonly _DEFAULTS!: ArdSelectDefaults;
   constructor(@Inject(ARD_SELECT_DEFAULTS) defaults: ArdSelectDefaults) {
     super(defaults);
@@ -543,6 +547,7 @@ export class ArdiumSelectComponent
   }
 
   setOverlaySize(): void {
+    if (!isPlatformBrowser(this._platformId)) return;
     if (!this.dropdownOverlay) return;
 
     const rect = this.dropdownHost().nativeElement.getBoundingClientRect();
@@ -760,6 +765,7 @@ export class ArdiumSelectComponent
     this.toggle();
   }
   handleOutsideClick(event: MouseEvent): void {
+    if (!isPlatformBrowser(this._platformId)) return;
     if (!this.isOpen()) return;
     const target = event.target as HTMLElement;
     if (this.elementRef.nativeElement.contains(target)) return;
@@ -767,6 +773,7 @@ export class ArdiumSelectComponent
     this.close();
   }
   handleAnywhereClick(event: MouseEvent): void {
+    if (!isPlatformBrowser(this._platformId)) return;
     const target = event.target as HTMLElement;
     if (target.tagName !== 'INPUT') {
       event.preventDefault();
@@ -834,6 +841,7 @@ export class ArdiumSelectComponent
     this.filter(searchTerm, true);
   }
   private _setSearchInputAttributes() {
+    if (!isPlatformBrowser(this._platformId)) return;
     const input = this.searchInput()?.nativeElement;
     if (!input) return;
     const attributes: Record<string, string> = {
@@ -960,6 +968,7 @@ export class ArdiumSelectComponent
     this.close();
   }
   private _onHomePress(event: KeyboardEvent): void {
+    if (!isPlatformBrowser(this._platformId)) return;
     if (
       !this.isOpen() ||
       (this.searchInput()?.nativeElement.selectionEnd !== 0 && this.searchInput()?.nativeElement.selectionStart !== 0)
@@ -976,6 +985,7 @@ export class ArdiumSelectComponent
     this.dropdownPanel()?.scrollToRecentlyHighlighted('top');
   }
   private _onEndPress(event: KeyboardEvent): void {
+    if (!isPlatformBrowser(this._platformId)) return;
     if (
       !this.isOpen() ||
       (this.searchInput()?.nativeElement.selectionEnd !== this.searchTerm().length &&

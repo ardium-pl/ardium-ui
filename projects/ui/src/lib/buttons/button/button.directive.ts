@@ -1,4 +1,4 @@
-import { computed, Directive, effect, ElementRef, inject, Inject, input, Renderer2, signal, SimpleChanges } from '@angular/core';
+import { computed, Directive, ElementRef, inject, Inject, input, signal, SimpleChanges } from '@angular/core';
 import { BooleanLike, coerceBooleanProperty } from '@ardium-pl/devkit';
 import { _ButtonBase } from '../_button-base';
 import { ButtonVariant } from '../general-button.types';
@@ -11,6 +11,8 @@ import { ARD_BUTTON_DEFAULTS, ArdButtonDefaults } from './button.defaults';
     '[class]': 'ngClasses()',
     '[tabindex]': 'tabIndex()',
     '(click)': 'handleClick($event)',
+    '[attr.disabled]': 'isButtonElement() && disabled() ? true : null',
+    '[attr.type]': 'isButtonElement() ? type() : null',
   },
 })
 export class ArdiumButtonDirective extends _ButtonBase {
@@ -18,20 +20,13 @@ export class ArdiumButtonDirective extends _ButtonBase {
 
   constructor(@Inject(ARD_BUTTON_DEFAULTS) defaults: ArdButtonDefaults) {
     super(defaults);
-
-    const el: HTMLElement = this._hostEl.nativeElement;
-    if (el.tagName === 'BUTTON') {
-      effect(() => {
-        this._renderer.setProperty(el, 'disabled', this.disabled());
-      });
-      effect(() => {
-        this._renderer.setAttribute(el, 'type', this.type());
-      });
-    }
   }
 
-  private readonly _hostEl = inject(ElementRef);
-  private readonly _renderer = inject(Renderer2);
+  readonly hostEl = inject(ElementRef);
+
+  isButtonElement(): boolean {
+    return this.hostEl.nativeElement.tagName === 'BUTTON';
+  }
 
   handleClick(event: Event): void {
     if (this.disabled()) {

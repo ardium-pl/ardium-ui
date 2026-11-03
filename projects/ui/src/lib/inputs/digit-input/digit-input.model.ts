@@ -1,4 +1,5 @@
-import { computed, effect, signal } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
+import { computed, effect, inject, PLATFORM_ID, signal } from '@angular/core';
 import { coerceArrayProperty } from '@ardium-pl/devkit';
 import { isAnyString, isFunction, isNull, isNumber, isRegExp } from 'simple-bool';
 import {
@@ -8,9 +9,11 @@ import {
   DigitInputPrimitiveOption,
   TransformType,
 } from './digit-input.types';
-import { DigitInputConfigData, DigitInputConfigDataType, DigitInputModelHost, _sanitizeRegExpString } from './digit-input.utils';
+import { _sanitizeRegExpString, DigitInputConfigData, DigitInputConfigDataType, DigitInputModelHost } from './digit-input.utils';
 
 export class DigitInputModel {
+  private readonly _platformId = inject(PLATFORM_ID);
+
   constructor(private _ardHost: DigitInputModelHost) {
     //set the value array to be the same length
     effect(() => {
@@ -107,6 +110,8 @@ export class DigitInputModel {
   }
 
   private _updateInputElements() {
+    if (!isPlatformBrowser(this._platformId)) return;
+
     const v = this._internalValue() ?? [];
     let i = 0;
     for (const inputEl of this._ardHost.inputs()) {
@@ -195,6 +200,7 @@ export class DigitInputModel {
 
   //! validate against the config
   validateInputAndSetValue(input: string, index: number) {
+    if (!isPlatformBrowser(this._platformId)) return null;
     if (index < 0 || index > this._configArray().length) return null;
 
     const result = this._processCharacter(input, index);
@@ -208,6 +214,7 @@ export class DigitInputModel {
     return result;
   }
   validateInputAndSetValueMultiple(value: string, startIndex: number, reset: boolean = false): void {
+    if (!isPlatformBrowser(this._platformId)) return;
     if (startIndex < 0 || startIndex > this._configArray().length) return;
 
     const results = value.split('').map((char, i) => this._processCharacter(char, startIndex + i));

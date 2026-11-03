@@ -408,6 +408,7 @@ export abstract class _FileInputComponentBase
   }
 
   protected _updateElementValue(): void {
+    if (!isPlatformBrowser(this._platformId)) return;
     const v = this._valueAsArray();
 
     const inputEl = this.fileInputEl()?.nativeElement;

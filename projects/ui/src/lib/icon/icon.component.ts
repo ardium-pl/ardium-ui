@@ -1,13 +1,15 @@
+import { isPlatformBrowser } from '@angular/common';
 import {
-    AfterViewInit,
-    ChangeDetectionStrategy,
-    Component,
-    ElementRef,
-    ViewEncapsulation,
-    computed,
-    inject,
-    input,
-    viewChild,
+  AfterViewInit,
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  PLATFORM_ID,
+  ViewEncapsulation,
+  computed,
+  inject,
+  input,
+  viewChild,
 } from '@angular/core';
 import { BooleanLike, coerceBooleanProperty, coerceNumberProperty } from '@ardium-pl/devkit';
 import { isDefined } from 'simple-bool';
@@ -36,6 +38,7 @@ export type OpticalSize = OpticalSizeNumber | OpticalSizeString;
 })
 export class ArdiumIconComponent implements AfterViewInit {
   protected readonly _DEFAULTS = inject(ARD_ICON_DEFAULTS);
+  private readonly _platformId = inject(PLATFORM_ID);
 
   readonly ariaLabel = input<string>('');
   readonly icon = input<Nullable<string>>(undefined);
@@ -72,6 +75,7 @@ export class ArdiumIconComponent implements AfterViewInit {
   readonly contentWrapper = viewChild<ElementRef<HTMLElement>>('contentWrapperEl');
 
   ngAfterViewInit(): void {
+    if (!isPlatformBrowser(this._platformId)) return;
     if (!this.icon() && !this.contentWrapper()?.nativeElement.innerText) {
       console.warn(`ARD-FT9000: Using <ard-icon> without specifying the [icon] field.`);
     }

@@ -64,6 +64,7 @@ export class ArdiumDropdownPanelComponent implements AfterViewChecked {
 
   //! event handlers
   onScroll() {
+    if (!isPlatformBrowser(this._platformId)) return;
     const start = this._scrollTop;
     const end = this._scrollBottom;
     this.scrollEvent.emit({ start, end });
@@ -75,6 +76,7 @@ export class ArdiumDropdownPanelComponent implements AfterViewChecked {
 
   //! hooks
   ngAfterViewChecked(): void {
+    if (!isPlatformBrowser(this._platformId)) return;
     if (!this._currentScrollToDirection) return;
 
     const recent = this._scrollEl()?.querySelector<HTMLElement>('.ard-option-highlighted-recent');
@@ -90,19 +92,24 @@ export class ArdiumDropdownPanelComponent implements AfterViewChecked {
 
   //! scroll position
   private get _scrollTop(): number {
+    if (!isPlatformBrowser(this._platformId)) return 0;
     return this._scrollEl()?.scrollTop ?? 0;
   }
   private set _scrollTop(value: number) {
+    if (!isPlatformBrowser(this._platformId)) return;
     const el = this._scrollEl();
     if (!el) return;
     el.scrollTop = value;
   }
   private get _scrollBottom(): number {
+    if (!isPlatformBrowser(this._platformId)) return 0;
     return this._scrollTop + (this._scrollEl()?.getBoundingClientRect().height ?? 0);
   }
 
   //! scroll to element methods
   private _scrollToElement(el: HTMLElement, alignTo: ScrollAlignment = 'center'): void {
+    if (!isPlatformBrowser(this._platformId)) return;
+
     const scrollEl = this._scrollEl();
     if (!scrollEl) return;
 
@@ -127,6 +134,7 @@ export class ArdiumDropdownPanelComponent implements AfterViewChecked {
     this._currentScrollToDirection = direction;
   }
   private _isElementInView(el: HTMLElement): boolean {
+    if (!isPlatformBrowser(this._platformId)) return true;
     const scrollEl = this._scrollEl();
     if (!scrollEl) return true;
 
@@ -135,6 +143,7 @@ export class ArdiumDropdownPanelComponent implements AfterViewChecked {
     return elementRect.bottom < parentContentRect.bottom && elementRect.top > parentContentRect.top;
   }
   private _getContentRect(el: HTMLElement): DOMRect {
+    if (!isPlatformBrowser(this._platformId)) return new DOMRect(0, 0, 0, 0);
     const elRect = el.getBoundingClientRect();
     const elPadding = isPlatformBrowser(this._platformId) ? window.getComputedStyle(el).getPropertyValue('padding') : '0';
     const paddings = elPadding.split(' ').map(v => (v ? parseFloat(v) : null));

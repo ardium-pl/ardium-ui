@@ -1,13 +1,11 @@
 import {
-    ChangeDetectionStrategy,
-    Component,
-    Directive,
-    ElementRef,
-    Renderer2,
-    ViewEncapsulation,
-    computed,
-    inject,
-    input,
+  ChangeDetectionStrategy,
+  Component,
+  Directive,
+  ViewEncapsulation,
+  computed,
+  inject,
+  input
 } from '@angular/core';
 import { OneAxisAlignment } from '../types/alignment.types';
 import { ARD_CARD_DEFAULTS } from './card.defaults';
@@ -21,40 +19,50 @@ import { ARD_CARD_DEFAULTS } from './card.defaults';
 })
 export class ArdiumCardHeaderComponent {}
 
-@Directive({ standalone: false, selector: 'ard-card-subtitle, [ard-card-subtitle]' })
-export class ArdiumCardSubtitleDirective {
-  constructor(renderer: Renderer2, hostElement: ElementRef) {
-    renderer.addClass(hostElement.nativeElement, 'ard-card-subtitle');
-  }
-}
+@Directive({
+  standalone: false,
+  selector: 'ard-card-subtitle, [ard-card-subtitle]',
+  host: {
+    class: 'ard-card-subtitle',
+  },
+})
+export class ArdiumCardSubtitleDirective {}
 
-@Directive({ standalone: false, selector: 'ard-card-title, [ard-card-title]' })
-export class ArdiumCardTitleDirective {
-  constructor(renderer: Renderer2, hostElement: ElementRef) {
-    renderer.addClass(hostElement.nativeElement, 'ard-card-title');
-  }
-}
+@Directive({
+  standalone: false,
+  selector: 'ard-card-title, [ard-card-title]',
+  host: {
+    class: 'ard-card-title',
+  },
+})
+export class ArdiumCardTitleDirective {}
 
-@Directive({ standalone: false, selector: '[ard-card-avatar]' })
-export class ArdiumCardAvatarDirective {
-  constructor(renderer: Renderer2, hostElement: ElementRef) {
-    renderer.addClass(hostElement.nativeElement, 'ard-card-avatar');
-  }
-}
+@Directive({
+  standalone: false,
+  selector: '[ard-card-avatar]',
+  host: {
+    class: 'ard-card-avatar',
+  },
+})
+export class ArdiumCardAvatarDirective {}
 
-@Directive({ standalone: false, selector: 'ard-card-content, [ard-card-content]' })
-export class ArdiumCardContentDirective {
-  constructor(renderer: Renderer2, hostElement: ElementRef) {
-    renderer.addClass(hostElement.nativeElement, 'ard-card-content');
-  }
-}
+@Directive({
+  standalone: false,
+  selector: 'ard-card-content, [ard-card-content]',
+  host: {
+    class: 'ard-card-content',
+  },
+})
+export class ArdiumCardContentDirective {}
 
-@Directive({ standalone: false, selector: '[ard-card-image]' })
-export class ArdiumCardImageDirective {
-  constructor(renderer: Renderer2, hostElement: ElementRef) {
-    renderer.addClass(hostElement.nativeElement, 'ard-card-image');
-  }
-}
+@Directive({
+  standalone: false,
+  selector: '[ard-card-image]',
+  host: {
+    class: 'ard-card-image',
+  },
+})
+export class ArdiumCardImageDirective {}
 
 @Directive({
   standalone: false,
@@ -71,9 +79,11 @@ export class ArdiumCardActionButtonsDirective {
   readonly alignClass = computed(() => `ard-card-action-buttons ard-align-${this.align()}`);
 }
 
-@Directive({ standalone: false, selector: 'ard-card-footer, [ard-card-footer]' })
-export class ArdiumCardFooterDirective {
-  constructor(renderer: Renderer2, hostElement: ElementRef) {
-    renderer.addClass(hostElement.nativeElement, 'ard-card-footer');
-  }
-}
+@Directive({
+  standalone: false,
+  selector: 'ard-card-footer, [ard-card-footer]',
+  host: {
+    class: 'ard-card-footer',
+  },
+})
+export class ArdiumCardFooterDirective {}

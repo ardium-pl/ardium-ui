@@ -1,5 +1,6 @@
 import { Overlay, OverlayConfig, OverlayRef, ScrollStrategyOptions } from '@angular/cdk/overlay';
 import { TemplatePortal } from '@angular/cdk/portal';
+import { isPlatformBrowser } from '@angular/common';
 import {
   computed,
   contentChild,
@@ -11,6 +12,7 @@ import {
   model,
   OnDestroy,
   output,
+  PLATFORM_ID,
   Signal,
   signal,
   SimpleChanges,
@@ -61,6 +63,7 @@ export abstract class _AbstractDateInput<T, PT = T> extends _FormFieldComponentB
   private readonly overlay = inject(Overlay);
   private readonly viewContainerRef = inject(ViewContainerRef);
   private readonly scrollStrategyOpts = inject(ScrollStrategyOptions);
+  protected readonly _platformId = inject(PLATFORM_ID);
 
   readonly placeholder = input<string>(this._DEFAULTS.placeholder);
 
@@ -302,6 +305,7 @@ export abstract class _AbstractDateInput<T, PT = T> extends _FormFieldComponentB
     }
   }
   onOutsideClick(event: MouseEvent): void {
+    if (!isPlatformBrowser(this._platformId)) return;
     if (this.disabled() || this.readonly()) return;
     if (!this.isOpen()) return;
     const target = event.target as HTMLElement;

@@ -1,4 +1,5 @@
-import { AfterViewInit, computed, Directive, ElementRef, input, model, output, viewChild } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
+import { AfterViewInit, computed, Directive, ElementRef, inject, input, model, output, PLATFORM_ID, viewChild } from '@angular/core';
 import { FormValueControl } from '@angular/forms/signals';
 import { BooleanLike, coerceBooleanProperty, coerceNumberProperty, NumberLike } from '@ardium-pl/devkit';
 import {
@@ -50,6 +51,8 @@ export abstract class _SimpleInputComponentBase
   implements AfterViewInit, Omit<FormValueControl<string>, 'readonly' | 'disabled'>
 {
   protected override readonly _DEFAULTS!: _SimpleInputComponentDefaults;
+
+  protected readonly _platformId = inject(PLATFORM_ID);
 
   abstract readonly componentId: string;
   abstract readonly componentName: string;
@@ -183,6 +186,7 @@ export abstract class _SimpleInputComponentBase
   }
   //! helpers
   protected _setInputAttributes() {
+    if (!isPlatformBrowser(this._platformId)) return;
     const input = this.textInputEl()!.nativeElement;
     const attributes: Record<string, string> = {
       autocorrect: 'off',

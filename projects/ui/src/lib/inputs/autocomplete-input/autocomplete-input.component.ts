@@ -1,5 +1,6 @@
 import { ConnectedPosition, Overlay, OverlayConfig, OverlayRef, ScrollStrategyOptions } from '@angular/cdk/overlay';
 import { TemplatePortal } from '@angular/cdk/portal';
+import { isPlatformBrowser } from '@angular/common';
 import {
   AfterViewInit,
   ChangeDetectionStrategy,
@@ -170,6 +171,7 @@ export class ArdiumAutocompleteInputComponent
 
   @HostListener('window:resize')
   setOverlaySize(): void {
+    if (!isPlatformBrowser(this._platformId)) return;
     const rect = this.dropdownHost()?.nativeElement.getBoundingClientRect();
     this.dropdownOverlay.updateSize({ width: rect?.width });
   }
@@ -229,6 +231,7 @@ export class ArdiumAutocompleteInputComponent
     this._suggestionDropdowOpen.set(false);
   }
   handleSuggestionClickOutside(event: MouseEvent): void {
+    if (!isPlatformBrowser(this._platformId)) return;
     if (!this.shouldDisplaySuggestions()) return;
 
     const target = event.target as HTMLElement;

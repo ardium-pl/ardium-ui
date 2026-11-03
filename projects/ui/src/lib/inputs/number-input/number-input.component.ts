@@ -362,6 +362,8 @@ export class ArdiumNumberInputComponent
 
   //! helpers
   protected _setInputAttributes() {
+    if (!isPlatformBrowser(this._platformId)) return;
+    
     const input = this.inputEl()!.nativeElement;
     const attributes: Record<string, string> = {
       type: 'text',

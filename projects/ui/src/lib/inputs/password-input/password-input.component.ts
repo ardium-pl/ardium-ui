@@ -1,3 +1,4 @@
+import { isPlatformBrowser } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -6,10 +7,12 @@ import {
   Inject,
   OnDestroy,
   OnInit,
+  PLATFORM_ID,
   ViewEncapsulation,
   computed,
   contentChild,
   effect,
+  inject,
   input,
   model,
   viewChild,
@@ -50,6 +53,8 @@ export class ArdiumPasswordInputComponent
   extends _FormFieldComponentBase
   implements OnInit, OnDestroy, Omit<FormValueControl<string | null>, 'readonly' | 'disabled' | 'required'>
 {
+  private readonly _platformId = inject(PLATFORM_ID);
+
   protected override readonly _DEFAULTS!: ArdPasswordInputDefaults;
   constructor(@Inject(ARD_PASSWORD_INPUT_DEFAULTS) defaults: ArdPasswordInputDefaults) {
     super(defaults);
@@ -200,6 +205,8 @@ export class ArdiumPasswordInputComponent
   }
   //! helpers
   protected _setInputAttributes() {
+    if (!isPlatformBrowser(this._platformId)) return;
+    
     const input = this.textInputEl()?.nativeElement;
     if (!input) return;
 
