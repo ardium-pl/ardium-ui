@@ -1,12 +1,12 @@
 import {
-  ChangeDetectionStrategy,
-  Component,
-  Inject,
-  OnInit,
-  ViewEncapsulation,
-  computed,
-  input,
-  model
+    ChangeDetectionStrategy,
+    Component,
+    Inject,
+    OnInit,
+    ViewEncapsulation,
+    computed,
+    input,
+    model
 } from '@angular/core';
 import { BooleanLike, coerceBooleanProperty } from '@ardium-pl/devkit';
 import { _FocusableComponentBase } from '../_internal/focusable-component';
@@ -73,10 +73,15 @@ export class ArdiumTablePaginationComponent extends _FocusableComponentBase impl
   readonly lastPageDisabled = this._pagination.lastPageDisabled;
 
   //! methods
-  onItemsPerPageChange(newValue: number): void {
+  onItemsPerPageChange(newValue: number | number[] | null | undefined): void {
     if (this.isLoading()) return;
-    if (newValue === this.itemsPerPage()) return;
-    this.itemsPerPage.set(newValue);
+    const nextValue = Array.isArray(newValue) ? newValue[0] : newValue;
+    if (typeof nextValue !== 'number') return;
+    if (nextValue === this.itemsPerPage()) return;
+    this.itemsPerPage.set(nextValue);
+    if (this.page() !== 1) {
+      this.page.set(1);
+    }
   }
   onPageChange(newPage: number): void {
     if (this.isLoading()) return;

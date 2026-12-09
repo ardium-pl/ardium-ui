@@ -12,7 +12,7 @@ import {
   Signal,
   signal,
   SimpleChanges,
-  viewChild,
+  viewChild
 } from '@angular/core';
 import { FormValueControl } from '@angular/forms/signals';
 import {
@@ -253,7 +253,7 @@ export abstract class _AbstractCalendar<T, PT = T>
     const newDate = createDate(this.activeYear(), this.activeMonth(), day, this.UTC());
     if (this.isRangeSelector) {
       // select end date
-      if (isDefined(startValue) && !isDefined(endValue) && newDate > startValue) {
+      if (isDefined(startValue) && !isDefined(endValue) && newDate >= startValue) {
         this.selectionEnd.set(newDate);
         return;
       }

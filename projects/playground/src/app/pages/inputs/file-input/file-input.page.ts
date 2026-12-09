@@ -13,8 +13,10 @@ export class FileInputPage {
   readonly log = inject(Logger).log;
 
   readonly control = new FormControl<File | null>(null, [Validators.required]);
+  readonly controlMultiple = new FormControl<File[]>([]);
   readonly control2 = new FormControl<File | null>(null);
   readonly control3 = new FormControl<File | null>(null);
+  readonly control4 = new FormControl<File | null>(null);
 
   readonly FILE_TYPES: FileInputFileTypes = [
     {

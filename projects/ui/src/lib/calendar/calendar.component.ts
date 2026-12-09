@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, effect, Inject, model, ViewEncapsulation } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, Inject, model, untracked, ViewEncapsulation } from '@angular/core';
 import { isDefined } from 'simple-bool';
 import { ARD_FORM_FIELD_CONTROL } from '../form-field/form-field-child.token';
 import { _AbstractCalendar } from './abstract-calendar';
@@ -31,12 +31,30 @@ export class ArdiumCalendarComponent extends _AbstractCalendar<Date> {
       if (!isDefined(v)) {
         return;
       }
+      const currentValue = untracked(() => this.value());
+      if (currentValue?.valueOf() === v.valueOf()) {
+        return;
+      }
+
       this.value.set(v);
     });
     effect(() => {
       const v = this.value();
       if (isDefined(v) && !(v instanceof Date)) {
         console.error(new Error(`ARD-NF2003: <ard-calendar> [value] expected a Date or null, got "${v}".`));
+      }
+    });
+    effect(() => {
+      const v = this.value();
+
+      if (v?.valueOf() !== this.selectionStart()?.valueOf()) {
+        //mutate value to fix hours
+        if (this.UTC()) {
+          v?.setUTCHours(0, 0, 0, 0);
+        } else {
+          v?.setHours(0, 0, 0, 0);
+        }
+        this.selectionStart.set(v);
       }
     });
   }

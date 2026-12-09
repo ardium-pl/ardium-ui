@@ -1,20 +1,16 @@
 import {
-  AfterViewInit,
   Directive,
   ElementRef,
-  OnChanges,
   OnDestroy,
   Renderer2,
-  afterNextRender,
+  afterRenderEffect,
   computed,
   inject,
-  input,
-  signal,
+  input
 } from '@angular/core';
 import { BooleanLike, coerceBooleanProperty } from '@ardium-pl/devkit';
 import { ComponentColor } from '../types/colors.types';
 import { FormElementVariant } from '../types/theming.types';
-import { Nullable } from '../types/utility.types';
 import { ARD_BADGE_DEFAULTS } from './badge.defaults';
 import { BadgePosition, BadgeSize } from './badge.types';
 
@@ -22,7 +18,7 @@ import { BadgePosition, BadgeSize } from './badge.types';
   standalone: false,
   selector: '[ardBadge]',
 })
-export class ArdiumBadgeDirective implements OnChanges, AfterViewInit, OnDestroy {
+export class ArdiumBadgeDirective implements OnDestroy {
   private readonly _elRef = inject(ElementRef);
   private readonly _renderer = inject(Renderer2);
 
@@ -98,29 +94,18 @@ export class ArdiumBadgeDirective implements OnChanges, AfterViewInit, OnDestroy
     }
   }
 
-  private readonly _badgeElement = signal<Nullable<HTMLElement>>(undefined);
-  ngOnChanges(): void {
-    afterNextRender(() => {
-      if (this._badgeElement()) {
-        this._renderer.removeChild(this._elRef.nativeElement, this._badgeElement());
-      }
-      const element = this._createBadgeElement();
-      this._badgeElement.set(element);
-      this._renderer.appendChild(this._elRef.nativeElement, element);
-    });
-  }
-
-  ngAfterViewInit(): void {
-    afterNextRender(() => {
+  constructor() {
+    afterRenderEffect(onCleanup => {
       this._renderer.addClass(this._elRef.nativeElement, 'ard-badge-host');
+      const element = this._createBadgeElement();
+      this._renderer.appendChild(this._elRef.nativeElement, element);
+
+      onCleanup(() => {
+        this._renderer.removeChild(this._elRef.nativeElement, element);
+      });
     });
   }
   ngOnDestroy(): void {
-    afterNextRender(() => {
-      if (this._badgeElement()) {
-        this._renderer.removeChild(this._elRef.nativeElement, this._badgeElement());
-      }
-      this._renderer.removeClass(this._elRef.nativeElement, 'ard-badge-host');
-    });
+    this._renderer.removeClass(this._elRef.nativeElement, 'ard-badge-host');
   }
 }

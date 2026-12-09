@@ -26,7 +26,9 @@
       >
         <div class="ard-focus-overlay"></div>
         <div class="ard-button-content">
-          @if (labelComponent && !labelTemplate()) {
+          @if (tabObj.template) {
+            <ng-template [ngTemplateOutlet]="tabObj.template" />
+          } @else if (labelComponent && !labelTemplate()) {
             <!-- render the component -->
             <ng-template
               [ngComponentOutlet]="labelComponent"

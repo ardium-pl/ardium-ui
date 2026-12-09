@@ -1,15 +1,15 @@
 import {
-  ChangeDetectionStrategy,
-  Component,
-  HostBinding,
-  OnDestroy,
-  OutputRefSubscription,
-  ViewEncapsulation,
-  computed,
-  contentChildren,
-  effect,
-  model,
-  untracked
+    ChangeDetectionStrategy,
+    Component,
+    HostBinding,
+    OnDestroy,
+    OutputRefSubscription,
+    ViewEncapsulation,
+    computed,
+    contentChildren,
+    effect,
+    model,
+    untracked
 } from '@angular/core';
 import { FormValueControl } from '@angular/forms/signals';
 import { TakeChance as Random } from 'take-chance';
@@ -152,6 +152,10 @@ export class ArdiumRadioGroupComponent
   }
   private _handleChangeEvents(selected: ArdiumRadioComponent): void {
     this.value.set(selected.value());
+    this._radios().forEach(radio => {
+      radio.selected.set(radio === selected);
+      radio.markForCheck();
+    });
   }
 
   //! hooks

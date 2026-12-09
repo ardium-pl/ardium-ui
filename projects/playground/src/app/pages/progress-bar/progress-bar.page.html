@@ -8,7 +8,7 @@
 </div>
 <div class="master">
   <span class="title">Default progress bar with value animated</span>
-  <ard-progress-bar [value]="currentProgress" />
+  <ard-progress-bar [value]="currentProgress()" />
 </div>
 <div class="master">
   <span class="title">Indeterminate progress bar</span>
@@ -32,7 +32,7 @@
   <ard-progress-bar
     mode="buffer"
     color="currentColor"
-    [value]="currentProgress"
-    [bufferValue]="currentBuffer"
+    [value]="currentProgress()"
+    [bufferValue]="currentBuffer()"
   />
 </div>

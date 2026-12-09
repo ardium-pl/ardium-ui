@@ -50,7 +50,7 @@ export interface TableCheckboxContext {
 export interface TableHeaderCheckboxContext {
   $implicit: CheckboxState;
   state: CheckboxState;
-  onChange: () => void;
+  onChange: (selected?: boolean) => void;
 }
 export interface TableCaptionContext {
   $implicit: Nullable<string>;

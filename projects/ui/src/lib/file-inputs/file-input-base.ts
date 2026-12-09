@@ -6,7 +6,6 @@ import {
   ElementRef,
   inject,
   input,
-  linkedSignal,
   model,
   OnInit,
   output,
@@ -230,10 +229,13 @@ export abstract class _FileInputComponentBase
   //! temporary value
   //for drag event handling
   protected readonly _draggedFiles = signal<number | null>(null);
+  private readonly _isDragover = signal<boolean>(false);
 
   //! view state
-  readonly currentViewState = linkedSignal<'idle' | 'dragover' | 'uploaded'>(() => (this.value() ? 'uploaded' : 'idle'));
-  private _beforeDragoverState: 'idle' | 'uploaded' = 'idle';
+  readonly currentViewState = computed<'idle' | 'dragover' | 'uploaded'>(() => {
+    if (this._isDragover()) return 'dragover';
+    return this.value() ? 'uploaded' : 'idle';
+  });
 
   //! event handlers
   onDragover(event: DragEvent): void {
@@ -250,28 +252,26 @@ export abstract class _FileInputComponentBase
 
     if (!this._draggedFiles()) return;
 
-    this._beforeDragoverState = this.currentViewState() as 'idle' | 'uploaded';
-    this.currentViewState.set('dragover');
+    this._isDragover.set(true);
   }
   onDragleave(): void {
     if (this.shouldBeBlocked()) return;
-    if (this.currentViewState() !== 'dragover') return;
 
-    this.currentViewState.set(this._beforeDragoverState);
+    this._isDragover.set(false);
   }
   onDrop(event: DragEvent): void {
     event.preventDefault();
+    this._isDragover.set(false);
+    this._draggedFiles.set(null);
 
     if (this.shouldBeBlocked()) return;
 
     const filelist = event.dataTransfer?.files;
     if (!filelist) {
-      this.currentViewState.set('idle');
       return;
     }
     const files = Array.from(filelist);
     if (!files) {
-      this.currentViewState.set('idle');
       return;
     }
     const { acceptedFiles, failedFiles } = this._filterFilesOnValueChange(files);
@@ -288,6 +288,8 @@ export abstract class _FileInputComponentBase
   }
   onFileInputChange(): void {
     this._isFilePickerOpen = false;
+    this._isDragover.set(false);
+    this._draggedFiles.set(null);
     const files = Array.from(this.fileInputEl()?.nativeElement.files ?? []);
     const { acceptedFiles, failedFiles } = this._filterFilesOnValueChange(files);
 
@@ -363,7 +365,10 @@ export abstract class _FileInputComponentBase
           const { shouldAccept, reason } = this._filterFilesBasedOnSizeAndCount(file, acceptedFiles.length);
           if (!shouldAccept) {
             failedFiles.push({ file, reason: reason! });
+            continue;
           }
+
+          acceptedFiles.push(file);
         }
       } else {
         fileLoop: for (const file of files) {

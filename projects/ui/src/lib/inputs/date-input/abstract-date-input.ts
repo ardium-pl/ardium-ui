@@ -5,6 +5,7 @@ import {
   computed,
   contentChild,
   Directive,
+  effect,
   ElementRef,
   inject,
   input,
@@ -57,6 +58,10 @@ export abstract class _AbstractDateInput<T, PT = T> extends _FormFieldComponentB
   protected override readonly _DEFAULTS!: ArdDateInputDefaults;
   constructor(defaults: ArdDateInputDefaults) {
     super(defaults);
+
+    effect(() => {
+      this.value.set(this.getValueForEmit());
+    });
   }
 
   private readonly elementRef = inject(ElementRef<HTMLElement>);

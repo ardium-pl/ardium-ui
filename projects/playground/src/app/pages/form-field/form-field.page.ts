@@ -14,7 +14,7 @@ export class FormFieldPage implements OnInit, OnDestroy {
   readonly controlSelect = new FormControl('');
   readonly controlCharCount = new FormControl('', [Validators.pattern(/^[a-z0-9]{9}$/i)]);
   readonly controlDigit = new FormControl('123456');
-  readonly controlSegment = new FormControl(['yes']);
+  readonly controlSegment = new FormControl('yes');
   readonly controlNativeInput = new FormControl(['native'], [Validators.required]);
   readonly controlNativeTextarea = new FormControl(['textarea'], [Validators.required]);
   readonly controlAutoError = new FormControl('', [

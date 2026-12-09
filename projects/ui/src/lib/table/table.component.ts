@@ -359,6 +359,17 @@ export class ArdiumTableComponent extends _FocusableComponentBase implements Tab
     }
     this._emitSelect();
   }
+  private _setAllRowsSelected(selected: boolean): void {
+    if (selected) {
+      const [newlySelected, failed] = this._itemStorage.selectAll();
+      if (newlySelected.length) this.selectRowEvent.emit(newlySelected);
+      if (failed.length) this.failedSelectRowEvent.emit(failed);
+    } else {
+      const unselected = this._itemStorage.unselectAll();
+      if (unselected.length) this.unselectRowEvent.emit(unselected);
+    }
+    this._emitSelect();
+  }
   private _emitSelect(): void {
     const v = this._itemStorage.value();
     this.selectedRowsChangeEvent.emit(v);
@@ -419,8 +430,15 @@ export class ArdiumTableComponent extends _FocusableComponentBase implements Tab
     return {
       $implicit: state,
       state,
-      onChange: () => {
-        untracked(() => this.toggleAllRowsSelected());
+      onChange: (selected?: boolean) => {
+        untracked(() => {
+          if (typeof selected === 'boolean') {
+            this._setAllRowsSelected(selected);
+            return;
+          }
+          // Fallback for custom templates that call onChange() without arguments.
+          this._setAllRowsSelected(state === CheckboxState.Unselected);
+        });
       },
     };
   });
@@ -440,11 +458,11 @@ export class ArdiumTableComponent extends _FocusableComponentBase implements Tab
     () =>
       ({ rowIndex, columnIndex }) => {
         const row = this.dataRows().find(v => v.index() === rowIndex)!;
-        const cell = row.data().find(v => v.index() === columnIndex)!;
+        const cell = row.data()[columnIndex];
 
         return {
-          $implicit: cell.data(),
-          cellData: cell.data(),
+          $implicit: cell,
+          cellData: cell,
         };
       }
   );

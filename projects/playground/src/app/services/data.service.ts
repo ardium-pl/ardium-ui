@@ -172,7 +172,6 @@ export class DataService {
     { name: 'Deep Pink', hex: '#FF1493' },
     { name: 'Medium Violet Red', hex: '#C71585' },
     { name: 'Pale Violet Red', hex: '#DB7093' },
-    { name: 'Light Salmon', hex: '#FFA07A' },
     { name: 'Coral', hex: '#FF7F50' },
     { name: 'Tomato', hex: '#FF6347' },
     { name: 'Orange Red', hex: '#FF4500' },

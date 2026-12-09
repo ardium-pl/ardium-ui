@@ -4,7 +4,7 @@ import { SliderTooltipContext } from './slider.types';
 
 @Directive({
   standalone: false,
-  selector: 'ng-template[ard-slider-tooltip-tmp]',
+  selector: 'ard-slider > ng-template[ard-slider-tooltip-tmp], ard-range-slider > ng-template[ard-range-slider-tooltip-tmp]',
 })
 export class ArdSliderTooltipDirective {
   constructor(public template: TemplateRef<SliderTooltipContext>) {}

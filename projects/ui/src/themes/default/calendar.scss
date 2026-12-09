@@ -206,6 +206,18 @@
         .ard-focus-overlay {
           opacity: var(--ard-calendar-entry-highlighted-overlay-opacity, 20%);
         }
+        &.ard-calendar__entry-selected-start:not(.ard-calendar__entry-highlighted-in-range):not(
+            .ard-calendar__entry-selected-end
+          ) {
+          .ard-range-overlay {
+            opacity: 1;
+            left: calc(var(--ard-calendar-grid-gap, 0.25rem) / -2 - 1px);
+            right: calc(var(--ard-calendar-grid-gap, 0.25rem) / -2 - 1px);
+            top: calc(var(--ard-calendar-grid-gap, 0.25rem) / -2 - 1px);
+            bottom: calc(var(--ard-calendar-grid-gap, 0.25rem) / -2 - 1px);
+            border-color: var(--ard-cmpcl--bg-colored);
+          }
+        }
       }
       &.ard-calendar__entry-selected-start {
         .ard-range-overlay {

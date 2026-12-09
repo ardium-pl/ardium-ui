@@ -78,12 +78,24 @@ export class ArdiumRadioComponent extends _FocusableComponentBase {
    */
   readonly selectedChange = output<boolean>();
 
+  private _setSelected(next: boolean): boolean {
+    const previous = this.selected();
+    if (previous === next) return false;
+
+    this.selected.set(next);
+    this.selectedChange.emit(next);
+    this.changeEvent.emit(next);
+    if (next) this.selectEvent.emit();
+    else this.unselectEvent.emit();
+    return true;
+  }
+
   /**
    * Toggles the selected state. Emits all appropriate events.
    */
   toggleSelected() {
     if (this.disabled() || this.readonly()) return;
-    this.selected.update(v => !v);
+    this._setSelected(!this.selected());
     this._emitTouched();
   }
 
@@ -92,7 +104,7 @@ export class ArdiumRadioComponent extends _FocusableComponentBase {
    */
   select() {
     if (this.disabled() || this.readonly()) return;
-    this.selected.set(true);
+    this._setSelected(true);
     this._emitTouched();
   }
   /**
@@ -100,7 +112,7 @@ export class ArdiumRadioComponent extends _FocusableComponentBase {
    */
   unselect() {
     if (this.disabled() || this.readonly()) return;
-    this.selected.set(false);
+    this._setSelected(false);
     this._emitTouched();
   }
 
@@ -121,7 +133,7 @@ export class ArdiumRadioComponent extends _FocusableComponentBase {
   onMouseup(): void {
     if (this.disabled() || this.readonly()) return;
     this.focus();
-    this.selected.set(true);
+    this.select();
   }
 
   //! radio-group access points

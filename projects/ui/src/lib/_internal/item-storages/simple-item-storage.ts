@@ -289,7 +289,7 @@ export class SimpleItemStorage {
       if (itemsSelectedCount > itemsLeftUntilLimit) {
         break;
       }
-      itemsSelected.push(item);
+      itemsSelected.push(item.value);
       itemsToAdd.add(item.value);
     }
     const itemsFailedToSelect = items.slice(itemsSelectedCount);

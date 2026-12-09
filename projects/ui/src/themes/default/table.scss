@@ -217,6 +217,12 @@
         color: var(--ard-_table-header-color-on-bg);
         border-bottom: 1px solid var(--ard-_table-header-border);
       }
+      .ard-table__header .ard-table__checkbox-cell {
+        ard-checkbox > .ard-checkbox,
+        ard-checkbox > .ard-checkbox.ard-checkbox-selected {
+          color: currentColor;
+        }
+      }
     }
     &.ard-appearance-light {
       .ard-table__header-cell {

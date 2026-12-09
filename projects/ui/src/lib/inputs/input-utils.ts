@@ -1,5 +1,5 @@
 import { isPlatformBrowser } from '@angular/common';
-import { ElementRef, PLATFORM_ID, Signal, WritableSignal, afterNextRender, computed, effect, inject } from '@angular/core';
+import { ElementRef, PLATFORM_ID, Signal, WritableSignal, afterRenderEffect, computed, effect, inject } from '@angular/core';
 import { isAnyString, isDefined, isNull } from 'simple-bool';
 import { Nullable } from '../types/utility.types';
 
@@ -17,8 +17,16 @@ export class InputModel {
     effect(() => {
       this._validateWrittenValue(this._ardHostCmp.value());
     });
-    effect(() => {
-      this._updateInputElement();
+    afterRenderEffect(() => {
+      const el = this._ardHostCmp.textInputEl()?.nativeElement;
+      if (!el) return;
+
+      const value = this.stringValue();
+      if (el.value !== value) {
+        const caretPos = this.caretPos;
+        el.value = this.stringValue();
+        this.caretPos = caretPos;
+      }
     });
   }
 
@@ -28,6 +36,15 @@ export class InputModel {
     return v ?? '';
   });
 
+  moveCaretToEnd(): void {
+    if (!isPlatformBrowser(this._platformId)) return;
+    const el = this._ardHostCmp.textInputEl()?.nativeElement;
+    if (!el) return;
+
+    setTimeout(() => {
+      el.setSelectionRange(el.value.length, el.value.length);
+    });
+  }
   private _validateWrittenValue(v: any): void {
     if (!isAnyString(v) && !isNull(v)) {
       //warn when using non-string/non-null value
@@ -49,15 +66,6 @@ export class InputModel {
   }
 
   //! input element
-  protected _updateInputElement() {
-    afterNextRender(() => {
-      const el = this._ardHostCmp.textInputEl()?.nativeElement;
-      if (!el) return;
-      const caretPos = this.caretPos;
-      el.value = this.stringValue();
-      this.caretPos = caretPos;
-    });
-  }
   get caretPos(): number {
     if (!isPlatformBrowser(this._platformId)) return this.stringValue().length;
     return this._ardHostCmp.textInputEl()?.nativeElement.selectionEnd ?? this.stringValue().length;

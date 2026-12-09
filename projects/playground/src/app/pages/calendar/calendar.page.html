@@ -17,6 +17,9 @@
   <div class="master">
     <span class="title">Calendar with preselected value</span>
     <ard-calendar [value]="selectedDate"/>
+    <p>
+      Value: {{ selectedDate.toISOString() }}
+    </p>
   </div>
   <div class="master">
     <span class="title">Read-only calendar</span>
@@ -109,7 +112,7 @@
   </div>
   <div class="master"></div>
   <div class="master" style="grid-column: 1 / span 3">
-    <span class="title">Multiple calendars strung together</span>
+    <span class="title">Multiple calendars with different controls configurations (separate values)</span>
     <div class="flex horiz">
       <ard-calendar multiCalendarLocation="left"/>
       <ard-calendar multiCalendarLocation="inner"/>

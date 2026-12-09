@@ -23,12 +23,12 @@
 </div>
 <div class="master">
   <span class="title">Progress circle with changing value</span>
-  <ard-progress-circle [value]="currentTimerValue / 0.3" />
+  <ard-progress-circle [value]="currentTimerValue() / 0.3" />
 </div>
 <div class="master">
   <span class="title">Progress circle with changing value (reverse mode)</span>
   <ard-progress-circle
-    [value]="100 - currentTimerValue / 0.3"
+    [value]="100 - currentTimerValue() / 0.3"
     reverse
   />
 </div>
@@ -63,14 +63,14 @@
   <span class="title">Progress circle with changing value ring variant</span>
   <ard-progress-circle
     variant="ring"
-    [value]="currentTimerValue / 0.3"
+    [value]="currentTimerValue() / 0.3"
   />
 </div>
 <div class="master">
   <span class="title">Progress circle with changing value ring variant (reverse mode)</span>
   <ard-progress-circle
     variant="ring"
-    [value]="100 - currentTimerValue / 0.3"
+    [value]="100 - currentTimerValue() / 0.3"
     reverse
   />
 </div>
@@ -78,7 +78,7 @@
   <span class="title">Progress circle acting as a timer</span>
   <ard-progress-circle
     variant="ring"
-    [value]="30 - currentTimerValue"
+    [value]="30 - currentTimerValue()"
     max="30"
     reverse
   >

@@ -1,16 +1,16 @@
 import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  contentChild,
-  HostBinding,
-  Inject,
-  Input,
-  input,
-  model,
-  output,
-  signal,
-  ViewEncapsulation,
+    ChangeDetectionStrategy,
+    Component,
+    computed,
+    contentChild,
+    HostBinding,
+    Inject,
+    Input,
+    input,
+    model,
+    output,
+    signal,
+    ViewEncapsulation,
 } from '@angular/core';
 import { FormValueControl } from '@angular/forms/signals';
 import { BooleanLike, coerceBooleanProperty, coerceNumberProperty, NumberLike } from '@ardium-pl/devkit';
@@ -137,6 +137,11 @@ export class ArdiumCheckboxListComponent
       return;
     }
     this.selectItem(v);
+  }
+  onCheckboxClick(event: MouseEvent): void {
+    if (event.target !== event.currentTarget) {
+      event.stopPropagation();
+    }
   }
 
   //! templates

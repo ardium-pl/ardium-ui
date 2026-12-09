@@ -62,8 +62,8 @@
                       [tabIndex]="isLoading() ? -1 : tabIndex()"
                       [state]="state"
                       [color]="getHeaderCheckboxColor()"
-                      unselectedColor="currentColor"
-                      (change)="onChange()"
+                      [unselectedColor]="getHeaderCheckboxColor()"
+                      (stateChange)="onChange($event === 'selected')"
                     />
                   </ng-template>
 
@@ -196,7 +196,7 @@
                         [value]="isChecked"
                         [color]="color()"
                         [disabled]="disabled"
-                        (change)="onChange()"
+                        (valueChange)="onChange()"
                         (click)="$event.stopPropagation()"
                       />
                     </ng-template>
@@ -212,7 +212,7 @@
                     <!-- render the component -->
                     <ng-template
                       [ngComponentOutlet]="cellComponent"
-                      [ngComponentOutletInputs]="cellComponentInputs()({ rowIndex: row.index(), columnIndex: cell.index() })"
+                      [ngComponentOutletInputs]="cellComponentInputs()({ rowIndex: row.index(), columnIndex: $index })"
                     />
                   } @else {
                     <ng-template
@@ -224,7 +224,7 @@
 
                     <ng-template
                       [ngTemplateOutlet]="getCellTemplate(row.dataColumns()[$index].template) ?? defaultCellTemplate"
-                      [ngTemplateOutletContext]="cellContext()({ rowIndex: row.index(), columnIndex: cell.index() })"
+                      [ngTemplateOutletContext]="cellContext()({ rowIndex: row.index(), columnIndex: $index })"
                     />
                   }
                 }

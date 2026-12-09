@@ -2,6 +2,12 @@ import { Component } from '@angular/core';
 import { DateRange } from '../../../../../ui/src/public-api';
 import { Logger } from '../../services/logger.service';
 
+const date = new Date();
+date.setHours(0, 0, 0, 0);
+
+const date2 = new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate() + 5);
+date2.setHours(23, 59, 59, 999);
+
 @Component({
   standalone: false,
   selector: 'app-range-calendar',
@@ -9,7 +15,7 @@ import { Logger } from '../../services/logger.service';
   styleUrls: ['./range-calendar.page.scss'],
 })
 export class RangeCalendarPage {
-  selectedDate: DateRange = new DateRange(new Date(), new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate() + 5));
+  selectedDate: DateRange = new DateRange(date, date2);
 
   eventsCalendarDate: DateRange | null = null;
   eventsCalendarDateUTC: DateRange | null = null;

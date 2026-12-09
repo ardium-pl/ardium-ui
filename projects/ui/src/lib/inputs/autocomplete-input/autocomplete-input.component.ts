@@ -223,6 +223,7 @@ export class ArdiumAutocompleteInputComponent
   private _selectSuggestion(item: ArdSimplestStorageItem): void {
     const selected = this.suggestionStorage.selectItem(item);
     this.value.set(selected ?? '');
+    this.inputModel.moveCaretToEnd();
 
     this.acceptSuggestionEvent.emit(selected);
 
@@ -294,6 +295,8 @@ export class ArdiumAutocompleteInputComponent
     event.preventDefault();
 
     this.onInput(this.autocomplete() ?? '');
+    this.inputModel.moveCaretToEnd();
+    
     this.acceptAutocompleteEvent.emit();
   }
   private _onEnterPress(event: KeyboardEvent): void {

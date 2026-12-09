@@ -1,24 +1,23 @@
 import { AutofillMonitor } from '@angular/cdk/text-field';
 import { isPlatformBrowser } from '@angular/common';
 import {
-  afterNextRender,
-  AfterViewInit,
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  effect,
-  ElementRef,
-  Inject,
-  inject,
-  input,
-  model,
-  OnDestroy,
-  output,
-  PLATFORM_ID,
-  signal,
-  untracked,
-  viewChildren,
-  ViewEncapsulation,
+    AfterViewInit,
+    ChangeDetectionStrategy,
+    Component,
+    computed,
+    effect,
+    ElementRef,
+    Inject,
+    inject,
+    input,
+    model,
+    OnDestroy,
+    output,
+    PLATFORM_ID,
+    signal,
+    untracked,
+    viewChildren,
+    ViewEncapsulation,
 } from '@angular/core';
 import { FormValueControl } from '@angular/forms/signals';
 import { BooleanLike, coerceBooleanProperty } from '@ardium-pl/devkit';
@@ -118,27 +117,24 @@ export class ArdiumDigitInputComponent
 
   private _autoFillSubs: Subscription[] = [];
   private _subscribeToAutoFillOnInputs() {
-    afterNextRender(() => {
-      const inputs = this.inputs();
-      for (const input of inputs) {
-        const sub = this._autoFillMonitor.monitor(input).subscribe(event => {
-          this.isAutofilled.set(event.isAutofilled);
-        });
-        this._autoFillSubs.push(sub);
-      }
-    });
+    const inputs = this.inputs();
+    for (const input of inputs) {
+      const sub = this._autoFillMonitor.monitor(input).subscribe(event => {
+        this.isAutofilled.set(event.isAutofilled);
+      });
+      this._autoFillSubs.push(sub);
+    }
   }
 
   private _unsubscribeFromAutoFill() {
-    afterNextRender(() => {
-      const inputs = this.inputs();
-      for (const input of inputs) {
-        this._autoFillMonitor.stopMonitoring(input);
-      }
-      for (const sub of this._autoFillSubs) {
-        sub.unsubscribe();
-      }
-    });
+    const inputs = this.inputs();
+    for (const input of inputs) {
+      this._autoFillMonitor.stopMonitoring(input);
+    }
+    for (const sub of this._autoFillSubs) {
+      sub.unsubscribe();
+    }
+    this._autoFillSubs = [];
   }
 
   override ngOnDestroy(): void {

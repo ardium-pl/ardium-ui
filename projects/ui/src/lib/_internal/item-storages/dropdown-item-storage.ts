@@ -1,5 +1,6 @@
 import { computed, effect, Signal, signal, WritableSignal } from '@angular/core';
 import { arraySignal } from '@ardium-pl/devkit';
+import { isEqual } from 'lodash';
 import { resolvePath } from 'resolve-object-path';
 import { firstValueFrom, isObservable, Observable } from 'rxjs';
 import { evaluate, isArray, isDefined, isObject, isPrimitive, isPromise } from 'simple-bool';
@@ -189,14 +190,20 @@ export class ItemStorage {
   /**
    * Gets all currently selected items.
    */
-  readonly selectedItems = computed<ArdOption[]>(() => this.options().filter(item => item.selected), {
-    equal: arrayEqualityFn,
-  });
+  readonly selectedItems = computed<ArdOption[]>(
+    () =>
+      this.options()
+        .filter(item => item.selected)
+        .slice(0, this._ardParentComp.multiselectable() ? undefined : 1),
+    {
+      equal: (a, b) => arrayEqualityFn(a, b, (a, b) => this._itemHasValueOf(a, b.value)),
+    }
+  );
   /**
    * Gets all currently highlighted items.
    */
   readonly highlightedItems = computed<ArdOption[]>(() => this.options().filter(item => item.highlighted), {
-    equal: arrayEqualityFn,
+    equal: (a, b) => arrayEqualityFn(a, b, (a, b) => this._itemHasValueOf(a, b.value)),
   });
   private readonly _lastHighlightedOption = signal<Nullable<ArdOption>>(undefined);
   private readonly _recentlyHighlightedOption = signal<Nullable<ArdOption>>(undefined);
@@ -360,7 +367,7 @@ export class ItemStorage {
       if (itemsSelectedCount > itemsLeftUntilLimit) {
         break;
       }
-      itemsSelected.push(item);
+      itemsSelected.push(item.value);
       itemsToAdd.add(item.value);
     }
     const itemsFailedToSelect = items.slice(itemsSelectedCount);
@@ -469,6 +476,6 @@ export class ItemStorage {
   }
 }
 
-function arrayEqualityFn<T>(a: T[], b: T[]): boolean {
-  return a === b || (a.length === 0 && b.length === 0) || (a.length === b.length && a.every((v, i) => v === b[i]));
+function arrayEqualityFn<T>(a: T[], b: T[], equality: (a: T, b: T) => boolean = isEqual): boolean {
+  return a === b || (a.length === 0 && b.length === 0) || (a.length === b.length && a.every((v, i) => equality(v, b[i])));
 }

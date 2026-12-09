@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, signal } from '@angular/core';
 import { ProgressCircleAppearance, ProgressCircleVariant, SimpleComponentColor } from '../../../../../ui/src/public-api';
 
 @Component({
@@ -12,14 +12,16 @@ export class ProgressCirclePage implements OnInit, OnDestroy {
   variants: ProgressCircleVariant[] = Object.values(ProgressCircleVariant);
   colors: SimpleComponentColor[] = Object.values(SimpleComponentColor);
 
-  currentTimerValue: number = 0;
+  readonly currentTimerValue = signal(0);
 
   private _interval?: NodeJS.Timeout;
   ngOnInit(): void {
     this._interval = setInterval(() => {
-      if (this.currentTimerValue >= 30) {
-        this.currentTimerValue = 0;
-      } else this.currentTimerValue += 0.05;
+      if (this.currentTimerValue() >= 30) {
+        this.currentTimerValue.set(0);
+      } else {
+        this.currentTimerValue.update(v => v + 0.05);
+      }
     }, 50);
   }
   ngOnDestroy(): void {

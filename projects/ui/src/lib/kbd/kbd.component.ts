@@ -3,6 +3,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   ElementRef,
+  Injector,
   ViewEncapsulation,
   afterNextRender,
   computed,
@@ -24,15 +25,19 @@ import { ARD_KBD_DEFAULTS } from './kbd.defaults';
 })
 export class ArdiumKbdComponent implements AfterViewInit {
   protected readonly _DEFAULTS = inject(ARD_KBD_DEFAULTS);
+  protected readonly _injector = inject(Injector);
 
   readonly contentWrapper = viewChild<ElementRef<HTMLElement>>('contentWrapperEl');
 
   ngAfterViewInit(): void {
-    afterNextRender(() => {
-      if (!this.key() && !this.contentWrapper()?.nativeElement?.innerText) {
-        throw new Error(`ARD-FT5030: Using <ard-kbd> without specifying the [key] field is not allowed.`);
-      }
-    });
+    afterNextRender(
+      () => {
+        if (!this.key() && !this.contentWrapper()?.nativeElement?.innerText) {
+          throw new Error(`ARD-FT5030: Using <ard-kbd> without specifying the [key] field is not allowed.`);
+        }
+      },
+      { injector: this._injector }
+    );
   }
 
   readonly key = input<string>('');

@@ -133,19 +133,19 @@
   #defaultDragoverTemplate
   let-amount="amount"
 >
-  <span class="ard-file-input__dragover-text">Drop </span>
+  <span class="ard-file-input__dragover-text">Drop</span>
+  &nbsp;
   @if (multiple()) {
     <span class="ard-file-input__dragover-amount">
-      {{ amount }}
-      <ng-container [ngPlural]="amount">
+      {{ amount }}&nbsp;<ng-container [ngPlural]="amount">
         <ng-template ngPluralCase="=1">file</ng-template>
         <ng-template ngPluralCase="other">files</ng-template>
       </ng-container>
     </span>
   } @else {
-    <span class="ard-file-input__dragover-amount"> a file </span>
+    <span class="ard-file-input__dragover-amount">a&nbsp;file</span>
   }
-  <span class="ard-file-input__dragover-text"> here to upload </span>
+  <span class="ard-file-input__dragover-text">&nbsp;here to upload</span>
 </ng-template>
 
 <ng-template

@@ -88,28 +88,28 @@
   <div class="button-container">
     @if (addTo === 'text') {
     <p
-      [ardBadge]="text ?? ''"
-      [ardBadgeVariant]="variant[0]"
-      [ardBadgeColor]="color[0]"
-      [ardBadgeSize]="size[0]"
-      [ardBadgePosition]="position[0]"
+      [ardBadge]="text"
+      [ardBadgeVariant]="variant"
+      [ardBadgeColor]="color"
+      [ardBadgeSize]="size"
+      [ardBadgePosition]="position"
       [ardBadgeHidden]="hidden"
       [ardBadgeOverlap]="overlap"
-      [ardBadgeAriaLabel]="ariaLabel ?? ''"
+      [ardBadgeAriaLabel]="ariaLabel"
     >
       Lorem, ipsum.
     </p>
     } @if (addTo === 'button') {
     <ard-button
       color="none"
-      [ardBadge]="text ?? ''"
-      [ardBadgeVariant]="variant[0]"
-      [ardBadgeColor]="color[0]"
-      [ardBadgeSize]="size[0]"
-      [ardBadgePosition]="position[0]"
+      [ardBadge]="text"
+      [ardBadgeVariant]="variant"
+      [ardBadgeColor]="color"
+      [ardBadgeSize]="size"
+      [ardBadgePosition]="position"
       [ardBadgeHidden]="hidden"
       [ardBadgeOverlap]="overlap"
-      [ardBadgeAriaLabel]="ariaLabel ?? ''"
+      [ardBadgeAriaLabel]="ariaLabel"
       >Action</ard-button
     >
     }
@@ -150,6 +150,7 @@
     appearance="raised-strong"
     ardBadge="Text"
     ardBadgeSize="small"
+    ardBadgeOverlap
     >Action</ard-button
   >
   <ard-button
@@ -157,6 +158,7 @@
     appearance="raised-strong"
     ardBadge="Text"
     ardBadgeSize="medium"
+    ardBadgeOverlap
     >Action</ard-button
   >
   <ard-button
@@ -164,6 +166,7 @@
     appearance="raised-strong"
     ardBadge="Text"
     ardBadgeSize="large"
+    ardBadgeOverlap
     >Action</ard-button
   >
 </div>

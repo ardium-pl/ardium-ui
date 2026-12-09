@@ -15,6 +15,14 @@
   />
 </div>
 <div class="master">
+  <span class="title">File input multiple</span>
+  <ard-file-input
+    [formControl]="controlMultiple"
+    (valueChange)="log('valueChange', $event)"
+    multiple
+  />
+</div>
+<div class="master">
   <span class="title">File input with control</span>
   <ard-form-field>
     <ard-label>My file input</ard-label>
@@ -44,7 +52,7 @@
 <div class="master">
   <span class="title">File input with file types (images only)</span>
   <ard-file-input
-    [formControl]="control2"
+    [formControl]="control4"
     (valueChange)="log('valueChange', $event)"
     directoryId="File-input-with-FileSystemApi"
     [fileTypes]="FILE_TYPES"

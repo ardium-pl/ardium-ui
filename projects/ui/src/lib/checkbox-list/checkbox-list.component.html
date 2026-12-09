@@ -26,7 +26,7 @@
       (blur)="onItemBlur()"
       (select)="selectItem(item)"
       (unselect)="unselectItem(item)"
-      (click)="$event.stopPropagation()"
+      (click)="onCheckboxClick($event)"
     >
       <ng-template
         _ard-tmp-repository

@@ -34,10 +34,10 @@ export class BadgePage {
 
   log = inject(Logger).log;
 
-  variant: FEV[] = [FEV.Pill];
-  color: CC[] = [CC.Primary];
-  size: BS[] = [BS.Medium];
-  position: BadgePosition[] = [BadgePosition.AboveAfter];
+  variant: FEV = FEV.Pill;
+  color: CC = CC.Primary;
+  size: BS = BS.Medium;
+  position: BadgePosition = BadgePosition.AboveAfter;
   hidden: boolean = false;
   overlap: boolean = true;
   addTo: 'text' | 'button' = 'button';

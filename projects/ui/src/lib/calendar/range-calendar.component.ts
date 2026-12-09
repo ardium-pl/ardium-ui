@@ -28,6 +28,32 @@ export class ArdiumRangeCalendarComponent extends _AbstractCalendar<DateRange, P
     super(defaults);
 
     effect(() => {
+      const v = this.value();
+
+      if (isObject(v) && 'from' in v && 'to' in v && isDate(v['from']) && isDate(v['to'])) {
+        // mutate value to fix hours
+        if (this.UTC()) {
+          v['from'].setUTCHours(0, 0, 0, 0);
+          v['to']?.setUTCHours(0, 0, 0, 0);
+        } else {
+          v['from'].setHours(0, 0, 0, 0);
+          v['to']?.setHours(0, 0, 0, 0);
+        }
+
+        this.selectionStart.set(v['from']);
+        this.selectionEnd.set(v['to']);
+      } else if (!isDefined(v)) {
+        this.selectionStart.set(null);
+        this.selectionEnd.set(null);
+      } else {
+        console.error(
+          new Error(
+            `ARD-NF2003: <ard-range-calendar> [value] expected a { from: Date, to: Date } object or null, got "${v}".`
+          )
+        );
+      }
+    });
+    effect(() => {
       const start = this.selectionStart();
       const end = this.selectionEnd();
 
@@ -44,23 +70,6 @@ export class ArdiumRangeCalendarComponent extends _AbstractCalendar<DateRange, P
         return;
       }
       this.value.set(new PartialDateRange(start, end));
-    });
-    effect(() => {
-      const v = this.value();
-
-      if (isObject(v) && 'from' in v && 'to' in v && isDate(v['from']) && isDate(v['to'])) {
-        this.selectionStart.set(v['from']);
-        this.selectionEnd.set(v['to']);
-      } else if (!isDefined(v)) {
-        this.selectionStart.set(null);
-        this.selectionEnd.set(null);
-      } else {
-        console.error(
-          new Error(
-            `ARD-NF2003: <ard-range-calendar> [value] expected a { from: Date, to: Date } object or null, got "${v}".`
-          )
-        );
-      }
     });
   }
 
