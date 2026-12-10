@@ -29,7 +29,7 @@ export class RegExpTransformer implements IRegExpTransformer {
         text = text.replace(this.regex, this.replace);
         const lengthAfter = text.length;
         //fix caret pos
-        caretPos += (lengthAfter - lengthBefore);
+        caretPos += lengthAfter - lengthBefore;
         //for infinite loop prevention
         safetySwitch++;
       }
@@ -63,11 +63,7 @@ const positiveInt: ArdTransformerFn = (currentText: string, previousText: string
   return obj;
 };
 const float: ArdTransformerFn = (currentText: string, previousText: string, caretPos: number) => {
-  const regexes: ([RegExp] | [RegExp, string] | [RegExp, string, number])[] = [
-    [/[^0-9.]/],
-    [/\.(.*)\./, '$1.'],
-    [/^\./, '$10.'],
-  ];
+  const regexes: ([RegExp] | [RegExp, string] | [RegExp, string, number])[] = [[/[^0-9.]/], [/\.(.*)\./, '$1.']];
   let obj = { text: currentText, caretPos };
   for (const arr of regexes) {
     const [regex, replace, caretModif] = arr;
@@ -80,6 +76,17 @@ const positiveFloat: ArdTransformerFn = (currentText: string, previousText: stri
     [/[^0-9.-]/],
     [/(.+)-/, '$1'],
     [/\.(.*)\./, '$1.'],
+  ];
+  let obj = { text: currentText, caretPos };
+  for (const arr of regexes) {
+    const [regex, replace, caretModif] = arr;
+    obj = new RegExpTransformer(regex, replace, caretModif).apply(obj.text, previousText, obj.caretPos);
+  }
+  return obj;
+};
+const fixLeadingZeros: ArdTransformerFn = (currentText: string, previousText: string, caretPos: number) => {
+  const regexes: ([RegExp] | [RegExp, string] | [RegExp, string, number])[] = [
+    [/^(-?)0+(\d|\.)/, '$1$2'],
     [/^(-?)\./, '$10.'],
   ];
   let obj = { text: currentText, caretPos };
@@ -96,4 +103,5 @@ export const ArdTransformer = {
   PositiveInteger: positiveInt,
   Float: float,
   PositiveFloat: positiveFloat,
+  FixLeadingZeros: fixLeadingZeros,
 } as const;

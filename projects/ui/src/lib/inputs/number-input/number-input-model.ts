@@ -33,7 +33,7 @@ export class NumberInputModel {
 
   //! writing new value
   private _stringValueToNumber(v: string): number | null {
-    return v === '' ? null : Number(v);
+    return /^-?\.?$/.test(v) ? null : Number(v);
   }
 
   updateValueOnInput(v: string, adjustMinMax: boolean): void {
@@ -48,6 +48,9 @@ export class NumberInputModel {
     this._updateInputEl();
   }
   updateValueOnChange(v: number | null, adjustMinMax: boolean): void {
+    if (v !== null && isNaN(v)) {
+      v = null;
+    }
     let stringV = v === null ? '' : String(v);
     stringV = this._applyStandardConstraints(stringV, this._inputValue());
 
@@ -65,7 +68,6 @@ export class NumberInputModel {
     this._numberValue.set(this._stringValueToNumber(stringV));
   }
   updateValueWithCleanup(v: string, adjustMinMax: boolean): void {
-    const oldV = v;
     v = this._applyStandardConstraints(v, this._inputValue());
 
     if (adjustMinMax) {
@@ -85,7 +87,6 @@ export class NumberInputModel {
     strV = this._standardizeSeparator(strV);
     strV = this._applyNumberConstraint(strV, prev);
     strV = this._applyMaxDecimalPlaces(strV);
-
     return strV;
   }
   private _standardizeSeparator(v: string): string {
@@ -161,6 +162,8 @@ export class NumberInputModel {
     if (!v.match(/^0(\.\d+)?$/)) {
       v = v.replace(/^0+/, '');
     }
+    v = ArdTransformer.FixLeadingZeros(v, '', 0).text;
+
     // apply fixed decimal places if configured
     v = this._fixDecimalPlaces(v);
     return v;
@@ -189,7 +192,7 @@ export class NumberInputModel {
 
   private _updateInputEl(): void {
     if (!isPlatformBrowser(this._platformId)) return;
-    
+
     let v = this._inputValue();
     const sep = this._ardHostCmp.decimalSeparator();
     if (sep && sep !== '.') {
