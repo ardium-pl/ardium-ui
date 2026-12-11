@@ -1,7 +1,7 @@
 import { computed, Directive, HostBinding, input, model, output } from '@angular/core';
-import { FormValueControl } from '@angular/forms/signals';
 import { BooleanLike, coerceBooleanProperty } from '@ardium-pl/devkit';
 import { _NgModelComponentBase, _ngModelComponentDefaults, _NgModelComponentDefaults } from './ngmodel-component';
+import { ArdFormValueControl } from './utils/signal-forms';
 
 export interface _BooleanComponentDefaults extends _NgModelComponentDefaults {
   reverseSelected: boolean;
@@ -14,7 +14,7 @@ export const _booleanComponentDefaults: _BooleanComponentDefaults = { ..._ngMode
 @Directive()
 export abstract class _BooleanComponentBase
   extends _NgModelComponentBase
-  implements Omit<FormValueControl<boolean>, 'disabled' | 'readonly'>
+  implements Omit<ArdFormValueControl<boolean>, 'disabled' | 'readonly'>
 {
   protected override readonly _DEFAULTS!: _BooleanComponentDefaults;
 

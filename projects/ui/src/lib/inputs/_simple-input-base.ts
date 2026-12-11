@@ -1,12 +1,24 @@
 import { isPlatformBrowser } from '@angular/common';
-import { AfterViewInit, computed, Directive, ElementRef, inject, input, model, output, PLATFORM_ID, viewChild } from '@angular/core';
-import { FormValueControl } from '@angular/forms/signals';
+import {
+  AfterViewInit,
+  computed,
+  Directive,
+  ElementRef,
+  inject,
+  input,
+  model,
+  output,
+  PLATFORM_ID,
+  viewChild,
+} from '@angular/core';
+
 import { BooleanLike, coerceBooleanProperty, coerceNumberProperty, NumberLike } from '@ardium-pl/devkit';
 import {
   _FormFieldComponentBase,
   _FormFieldComponentDefaults,
   _formFieldComponentDefaults,
 } from '../_internal/form-field-component';
+import { ArdFormValueControl } from '../_internal/utils/signal-forms';
 import { ArdPlaceholderContext } from '../types/templates.types';
 import { SimpleOneAxisAlignment } from './../types/alignment.types';
 import { FormElementAppearance, FormElementVariant } from './../types/theming.types';
@@ -48,7 +60,7 @@ const INT_MAX = 2_147_483_647;
 @Directive()
 export abstract class _SimpleInputComponentBase
   extends _FormFieldComponentBase
-  implements AfterViewInit, Omit<FormValueControl<string>, 'readonly' | 'disabled'>
+  implements AfterViewInit, Omit<ArdFormValueControl<string>, 'readonly' | 'disabled'>
 {
   protected override readonly _DEFAULTS!: _SimpleInputComponentDefaults;
 

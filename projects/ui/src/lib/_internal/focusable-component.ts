@@ -1,20 +1,8 @@
-import {
-  computed,
-  Directive,
-  ElementRef,
-  input,
-  output,
-  QueryList,
-  signal,
-  ViewChildren
-} from '@angular/core';
-import { FormUiControl } from '@angular/forms/signals';
+import { computed, Directive, ElementRef, input, output, QueryList, signal, ViewChildren } from '@angular/core';
+
 import { coerceNumberProperty, NumberLike } from '@ardium-pl/devkit';
-import {
-  _DisablableComponentBase,
-  _disablableComponentDefaults,
-  _DisablableComponentDefaults
-} from './disablable-component';
+import { _DisablableComponentBase, _disablableComponentDefaults, _DisablableComponentDefaults } from './disablable-component';
+import { ArdFormUiControl } from './utils/signal-forms';
 
 export interface _FocusableComponentDefaults extends _DisablableComponentDefaults {
   tabIndex: number;
@@ -24,12 +12,12 @@ export const _focusableComponentDefaults: _FocusableComponentDefaults = {
   tabIndex: 0,
 };
 
-// omit disabled and readonly from FormUiControl, since they are already implemented in _DisablableComponentBase
+// omit disabled and readonly from ArdFormUiControl, since they are already implemented in _DisablableComponentBase
 // to get rid of typescript error
 @Directive()
 export abstract class _FocusableComponentBase
   extends _DisablableComponentBase
-  implements Omit<FormUiControl<unknown>, 'disabled' | 'readonly'>
+  implements Omit<ArdFormUiControl<unknown>, 'disabled' | 'readonly'>
 {
   protected override readonly _DEFAULTS!: _FocusableComponentDefaults;
 

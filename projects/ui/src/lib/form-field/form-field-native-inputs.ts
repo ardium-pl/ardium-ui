@@ -1,8 +1,9 @@
 import { computed, Directive, input } from '@angular/core';
 import { Validators } from '@angular/forms';
-import { FormUiControl } from '@angular/forms/signals';
+
 import { BooleanLike, coerceBooleanProperty, trackBoundControl } from '@ardium-pl/devkit';
 import { TakeChance as Random } from 'take-chance';
+import { ArdFormUiControl } from '../_internal/utils/signal-forms';
 import { ARD_FORM_FIELD_CONTROL, ArdFormFieldControl } from './form-field-child.token';
 
 @Directive({
@@ -20,8 +21,7 @@ import { ARD_FORM_FIELD_CONTROL, ArdFormFieldControl } from './form-field-child.
     '[class.ard-is-success]': 'isSuccess()',
   },
 })
-export class ArdiumFormFieldNativeInputAdapterDirective implements ArdFormFieldControl, FormUiControl<unknown> {
-  // @ts-expect-error
+export class ArdiumFormFieldNativeInputAdapterDirective implements ArdFormFieldControl, ArdFormUiControl<unknown> {
   readonly required = input<boolean, BooleanLike>(false, {
     transform: v => coerceBooleanProperty(v),
     alias: 'required',
@@ -33,7 +33,6 @@ export class ArdiumFormFieldNativeInputAdapterDirective implements ArdFormFieldC
   );
 
   readonly isSuccess = input<boolean, BooleanLike>(false, { transform: v => coerceBooleanProperty(v) });
-  // @ts-expect-error
   readonly disabled = input<boolean, BooleanLike>(false, { transform: v => coerceBooleanProperty(v) });
 
   //! form field related

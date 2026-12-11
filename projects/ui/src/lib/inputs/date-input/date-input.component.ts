@@ -13,7 +13,7 @@ import {
   signal,
   SimpleChanges,
   viewChild,
-  ViewEncapsulation
+  ViewEncapsulation,
 } from '@angular/core';
 import { BooleanLike, coerceBooleanProperty } from '@ardium-pl/devkit';
 import { isNull } from 'simple-bool';
@@ -81,6 +81,16 @@ export class ArdiumDateInputComponent extends _AbstractDateInput<Date> implement
   }
   protected getValueForEmit(): Date | null {
     return this.partialValue();
+  }
+  protected isPartialValueEqual(a: Date | null, b: Date | null): boolean {
+    if (a === b) return true;
+    if (a === null || b === null) return false;
+    return a.getTime() === b.getTime();
+  }
+  protected isValueEqual(a: Date | null, b: Date | null): boolean {
+    if (a === b) return true;
+    if (a === null || b === null) return false;
+    return a.getTime() === b.getTime();
   }
 
   //! date input event handlers

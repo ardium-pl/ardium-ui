@@ -1,3 +1,9 @@
+## v5.0.1
+
+### Bug fixes
+
+- Number Input did not allow changing the first number of a float, such as changing "5.6" -> "4.6". Every value starting with the decimal point got immediately prepended with a zero, such as ".6" -> "0.6".
+
 ## v5.0.0
 
 ### Breaking changes

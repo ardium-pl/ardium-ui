@@ -13,7 +13,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { FormValueControl } from '@angular/forms/signals';
+
 import {
   BooleanLike,
   coerceBooleanProperty,
@@ -25,6 +25,7 @@ import {
 } from '@ardium-pl/devkit';
 import { isDefined } from 'simple-bool';
 import { _FormFieldComponentBase } from '../_internal/form-field-component';
+import { ArdFormValueControl } from '../_internal/utils/signal-forms';
 import { Nullable } from '../types/utility.types';
 import { _FileInputBaseDefaults } from './file-input-base.defaults';
 import { FileInputFailedUpload, FileInputFailedUploadReason, FileInputFileTypes } from './file-input-types';
@@ -32,7 +33,7 @@ import { FileInputFailedUpload, FileInputFailedUploadReason, FileInputFileTypes 
 @Directive()
 export abstract class _FileInputComponentBase
   extends _FormFieldComponentBase
-  implements OnInit, Omit<FormValueControl<File | File[] | null>, 'readonly' | 'disabled'>
+  implements OnInit, Omit<ArdFormValueControl<File | File[] | null>, 'readonly' | 'disabled'>
 {
   private readonly _platformId = inject(PLATFORM_ID);
 

@@ -1,28 +1,29 @@
 import { AutofillMonitor } from '@angular/cdk/text-field';
 import { isPlatformBrowser } from '@angular/common';
 import {
-    AfterViewInit,
-    ChangeDetectionStrategy,
-    Component,
-    computed,
-    effect,
-    ElementRef,
-    Inject,
-    inject,
-    input,
-    model,
-    OnDestroy,
-    output,
-    PLATFORM_ID,
-    signal,
-    untracked,
-    viewChildren,
-    ViewEncapsulation,
+  AfterViewInit,
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  ElementRef,
+  Inject,
+  inject,
+  input,
+  model,
+  OnDestroy,
+  output,
+  PLATFORM_ID,
+  signal,
+  untracked,
+  viewChildren,
+  ViewEncapsulation,
 } from '@angular/core';
-import { FormValueControl } from '@angular/forms/signals';
+
 import { BooleanLike, coerceBooleanProperty } from '@ardium-pl/devkit';
 import { Subscription } from 'rxjs';
 import { _FormFieldComponentBase } from '../../_internal/form-field-component';
+import { ArdFormValueControl } from '../../_internal/utils/signal-forms';
 import { ARD_FORM_FIELD_CONTROL } from '../../form-field/form-field-child.token';
 import { FormElementAppearance, FormElementVariant } from '../../types/theming.types';
 import { ARD_DIGIT_INPUT_DEFAULTS, ArdDigitInputDefaults } from './digit-input.defaults';
@@ -50,7 +51,7 @@ export class ArdiumDigitInputComponent
     DigitInputModelHost,
     AfterViewInit,
     OnDestroy,
-    Omit<FormValueControl<string | null>, 'readonly' | 'disabled' | 'required'>
+    Omit<ArdFormValueControl<string | null>, 'readonly' | 'disabled' | 'required'>
 {
   private readonly _platformId = inject(PLATFORM_ID);
 

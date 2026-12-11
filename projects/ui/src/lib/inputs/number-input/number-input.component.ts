@@ -17,12 +17,13 @@ import {
   viewChild,
   ViewEncapsulation,
 } from '@angular/core';
-import { FormValueControl } from '@angular/forms/signals';
+
 import { BooleanLike, coerceBooleanProperty, coerceNumberProperty, NumberLike } from '@ardium-pl/devkit';
 import { roundToPrecision } from 'more-rounding';
 import { isDefined } from 'simple-bool';
 import { _FormFieldComponentBase } from '../../_internal/form-field-component';
 import { contextToInputs } from '../../_internal/utils/context-to-inputs';
+import { ArdFormValueControl } from '../../_internal/utils/signal-forms';
 import { ButtonAppearance, ButtonVariant } from '../../buttons/general-button.types';
 import { FormFieldFrameTemplateContext } from '../../form-field-frame';
 import { ARD_FORM_FIELD_CONTROL } from '../../form-field/form-field-child.token';
@@ -55,7 +56,7 @@ import { ArdNumberInputMinMaxBehavior } from './number-input.types';
 })
 export class ArdiumNumberInputComponent
   extends _FormFieldComponentBase
-  implements NumberInputModelHost, AfterViewInit, Omit<FormValueControl<number | null>, 'readonly' | 'disabled' | 'required'>
+  implements NumberInputModelHost, AfterViewInit, Omit<ArdFormValueControl<number | null>, 'readonly' | 'disabled' | 'required'>
 {
   private readonly _platformId = inject(PLATFORM_ID);
 
@@ -337,7 +338,7 @@ export class ArdiumNumberInputComponent
   onMouseup(): void {
     if (this.disabled() || this.readonly()) return;
     if (!isPlatformBrowser(this._platformId)) return;
-    
+
     const selection = window.getSelection();
     if (selection && selection.type === 'Range') return;
 
@@ -363,7 +364,7 @@ export class ArdiumNumberInputComponent
   //! helpers
   protected _setInputAttributes() {
     if (!isPlatformBrowser(this._platformId)) return;
-    
+
     const input = this.inputEl()!.nativeElement;
     const attributes: Record<string, string> = {
       type: 'text',

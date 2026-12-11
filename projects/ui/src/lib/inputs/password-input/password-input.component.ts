@@ -17,11 +17,12 @@ import {
   model,
   viewChild,
 } from '@angular/core';
-import { FormValueControl } from '@angular/forms/signals';
+
 import { BooleanLike, coerceBooleanProperty, coerceNumberProperty } from '@ardium-pl/devkit';
 import { isAnyString, isDefined } from 'simple-bool';
 import { _FormFieldComponentBase } from '../../_internal/form-field-component';
 import { contextToInputs } from '../../_internal/utils/context-to-inputs';
+import { ArdFormValueControl } from '../../_internal/utils/signal-forms';
 import { ARD_FORM_FIELD_CONTROL } from '../../form-field/form-field-child.token';
 import { ArdPlaceholderContext } from '../../types/templates.types';
 import { FormElementAppearance, FormElementVariant } from '../../types/theming.types';
@@ -51,7 +52,7 @@ import { PasswordInputRevealButtonContext } from './password-input.types';
 })
 export class ArdiumPasswordInputComponent
   extends _FormFieldComponentBase
-  implements OnInit, OnDestroy, Omit<FormValueControl<string | null>, 'readonly' | 'disabled' | 'required'>
+  implements OnInit, OnDestroy, Omit<ArdFormValueControl<string | null>, 'readonly' | 'disabled' | 'required'>
 {
   private readonly _platformId = inject(PLATFORM_ID);
 
@@ -206,7 +207,7 @@ export class ArdiumPasswordInputComponent
   //! helpers
   protected _setInputAttributes() {
     if (!isPlatformBrowser(this._platformId)) return;
-    
+
     const input = this.textInputEl()?.nativeElement;
     if (!input) return;
 

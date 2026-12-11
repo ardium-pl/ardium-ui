@@ -7,7 +7,7 @@ import {
   input,
   output,
   SimpleChanges,
-  ViewEncapsulation
+  ViewEncapsulation,
 } from '@angular/core';
 import { isDate, isNull, isObject } from 'simple-bool';
 import { DateRange, isDateRange, PartialDateRange } from '../../calendar';
@@ -86,6 +86,16 @@ export class ArdiumDateRangeInputComponent extends _AbstractDateInput<DateRange,
       return new DateRange(value.from, value.to);
     }
     return null;
+  }
+  protected isPartialValueEqual(a: PartialDateRange | null, b: PartialDateRange | null): boolean {
+    if (a === b) return true;
+    if (a === null || b === null) return false;
+    return a.from.getTime() === b.from.getTime() && a.to?.getTime() === b.to?.getTime();
+  }
+  protected isValueEqual(a: DateRange | null, b: DateRange | null): boolean {
+    if (a === b) return true;
+    if (a === null || b === null) return false;
+    return a.from.getTime() === b.from.getTime() && a.to.getTime() === b.to.getTime();
   }
 
   readonly shouldDisplayPlaceholder = computed(() => {

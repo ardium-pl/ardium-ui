@@ -18,6 +18,7 @@ import {
   signal,
   SimpleChanges,
   TemplateRef,
+  untracked,
   viewChild,
   ViewContainerRef,
 } from '@angular/core';
@@ -48,6 +49,7 @@ import {
 } from './date-input.directives';
 import { ArdDateInputAcceptButtonsContext, ArdDateInputSerializeFn, ArdDateInputValueContext } from './date-input.types';
 
+const NO_VALUE_SYMBOL = Symbol('NO_VALUE');
 @Directive()
 export abstract class _AbstractDateInput<T, PT = T> extends _FormFieldComponentBase implements OnDestroy {
   abstract readonly componentId: string;
@@ -59,8 +61,25 @@ export abstract class _AbstractDateInput<T, PT = T> extends _FormFieldComponentB
   constructor(defaults: ArdDateInputDefaults) {
     super(defaults);
 
+    let lastEmittedValue: T | null | Symbol = NO_VALUE_SYMBOL;
     effect(() => {
-      this.value.set(this.getValueForEmit());
+      const v = this.getValueForEmit();
+      if (v === null) {
+        if (this.isOpen()) {
+          return;
+        }
+      }
+      if (lastEmittedValue === NO_VALUE_SYMBOL || this.isValueEqual(lastEmittedValue as T, v as T)) {
+        lastEmittedValue = v;
+        return;
+      }
+      const untrackedValue = untracked(() => this.value());
+      if (this.isValueEqual(v as T, untrackedValue)) {
+        lastEmittedValue = untrackedValue;
+        return;
+      }
+      lastEmittedValue = v;
+      this.value.set(v);
     });
   }
 
@@ -83,10 +102,14 @@ export abstract class _AbstractDateInput<T, PT = T> extends _FormFieldComponentB
   abstract readonly serializeFn: InputSignal<ArdDateInputSerializeFn<PT>>;
 
   //! control value accessor
-  readonly partialValue = signal<PT | null>(null);
-  readonly value = model<T | null>(null);
-
   protected abstract getValueForEmit(): T | null;
+  protected abstract isPartialValueEqual(a: PT | null, b: PT | null): boolean;
+  protected abstract isValueEqual(a: T | null, b: T | null): boolean;
+
+  readonly partialValue = signal<PT | null>(null, {
+    equal: (a, b) => this.isPartialValueEqual(a, b),
+  });
+  readonly value = model<T | null>(null);
 
   //! output events
   readonly isOpen = model<boolean>(false);

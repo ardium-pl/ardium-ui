@@ -208,7 +208,7 @@
         }
         &.ard-calendar__entry-selected-start:not(.ard-calendar__entry-highlighted-in-range):not(
             .ard-calendar__entry-selected-end
-          ) {
+          ):not(.ard-calendar__entry-selected-in-range) {
           .ard-range-overlay {
             opacity: 1;
             left: calc(var(--ard-calendar-grid-gap, 0.25rem) / -2 - 1px);

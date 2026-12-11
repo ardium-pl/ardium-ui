@@ -12,9 +12,9 @@ import {
   Signal,
   signal,
   SimpleChanges,
-  viewChild
+  viewChild,
 } from '@angular/core';
-import { FormValueControl } from '@angular/forms/signals';
+
 import {
   BooleanLike,
   coerceBooleanProperty,
@@ -27,6 +27,7 @@ import { roundFromZero, roundToMultiple } from 'more-rounding';
 import { isDefined, isNull } from 'simple-bool';
 import { _FormFieldComponentBase } from '../_internal/form-field-component';
 import { createDate } from '../_internal/utils/date.utils';
+import { ArdFormValueControl } from '../_internal/utils/signal-forms';
 import { ComponentColor } from '../types/colors.types';
 import { ArdCalendarDefaults } from './calendar.defaults';
 import {
@@ -51,7 +52,7 @@ import { isYearOutOfRange } from './views/years-view/years-view.helpers';
 @Directive()
 export abstract class _AbstractCalendar<T, PT = T>
   extends _FormFieldComponentBase
-  implements OnChanges, Omit<FormValueControl<PT | null>, 'disabled' | 'readonly' | 'required'>
+  implements OnChanges, Omit<ArdFormValueControl<PT | null>, 'disabled' | 'readonly' | 'required'>
 {
   abstract readonly componentId: string;
   abstract readonly componentName: string;

@@ -1,8 +1,9 @@
 import { computed, Directive, input, OnDestroy, OnInit, output } from '@angular/core';
-import { FormUiControl } from '@angular/forms/signals';
+
 import { coerceBooleanProperty, trackBoundControl } from '@ardium-pl/devkit';
 import { TakeChance as Random } from 'take-chance';
 import { _FocusableComponentBase, _focusableComponentDefaults, _FocusableComponentDefaults } from './focusable-component';
+import { ArdFormUiControl } from './utils/signal-forms';
 
 export interface _NgModelComponentDefaults extends _FocusableComponentDefaults {}
 
@@ -16,9 +17,11 @@ export const _ngModelComponentDefaults: _NgModelComponentDefaults = {
 @Directive()
 export abstract class _NgModelComponentBase
   extends _FocusableComponentBase
-  implements OnInit, OnDestroy, Omit<FormUiControl<unknown>, 'disabled' | 'readonly'>
+  implements OnInit, OnDestroy, Omit<ArdFormUiControl<unknown>, 'disabled' | 'readonly'>
 {
   protected override readonly _DEFAULTS!: _NgModelComponentDefaults;
+
+  private _destroyed = false;
 
   /**
    * @deprecated Use `[valueChange]` instead.
@@ -45,11 +48,12 @@ export abstract class _NgModelComponentBase
   }
 
   protected _emitTouched(): void {
+    if (this._destroyed) return;
     this.touch.emit();
   }
 
   readonly touch = output<void>();
-  
+
   //! control value accessor functions for peace of mind
   registerOnChange() {}
   registerOnTouched() {}
@@ -78,6 +82,7 @@ export abstract class _NgModelComponentBase
   );
 
   ngOnDestroy(): void {
+    this._destroyed = true;
     this.control.destroy();
   }
 }

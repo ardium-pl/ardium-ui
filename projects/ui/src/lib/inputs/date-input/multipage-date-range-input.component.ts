@@ -160,6 +160,16 @@ export class ArdiumMultipageDateRangeInputComponent extends _AbstractDateInput<D
     }
     return null;
   }
+  protected isPartialValueEqual(a: PartialDateRange | null, b: PartialDateRange | null): boolean {
+    if (a === b) return true;
+    if (a === null || b === null) return false;
+    return a.from.getTime() === b.from.getTime() && a.to?.getTime() === b.to?.getTime();
+  }
+  protected isValueEqual(a: DateRange | null, b: DateRange | null): boolean {
+    if (a === b) return true;
+    if (a === null || b === null) return false;
+    return a.from.getTime() === b.from.getTime() && a.to.getTime() === b.to.getTime();
+  }
 
   readonly shouldDisplayPlaceholder = computed(() => {
     return isNull(this.partialValue());

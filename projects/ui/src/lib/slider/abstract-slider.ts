@@ -20,11 +20,12 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
-import { FormValueControl } from '@angular/forms/signals';
+
 import { BooleanLike, NumberLike, coerceArrayProperty, coerceBooleanProperty, coerceNumberProperty } from '@ardium-pl/devkit';
 import { roundToMultiple, roundToPrecision } from 'more-rounding';
 import { isDefined } from 'simple-bool';
 import { _NgModelComponentBase, _NgModelComponentDefaults, _ngModelComponentDefaults } from '../_internal/ngmodel-component';
+import { ArdFormValueControl } from '../_internal/utils/signal-forms';
 import { SimpleComponentColor } from '../types/colors.types';
 import { ArdRangeSelectionBehavior } from './range-slider/range-slider.types';
 import { ArdSliderTooltip, ArdSliderTooltipDirective } from './slider.directive';
@@ -80,7 +81,7 @@ export const _asbtractSliderDefaults: _AsbtractSliderDefaults = {
 @Directive()
 export abstract class _AbstractSlider<T>
   extends _NgModelComponentBase
-  implements Omit<FormValueControl<T>, 'readonly' | 'disabled'>
+  implements Omit<ArdFormValueControl<T>, 'readonly' | 'disabled'>
 {
   abstract readonly componentId: string;
   abstract readonly componentName: string;
@@ -344,7 +345,7 @@ export abstract class _AbstractSlider<T>
   protected _setValueFromPercent(percent: number, handleId: number | null = 1): void {
     if (!handleId) return;
     if (this._handlePositions()[handleId - 1] === percent) return;
-    
+
     const newValue = this._percentValueToValue(percent, handleId);
     this._setValue(newValue);
   }

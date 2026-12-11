@@ -1,22 +1,23 @@
 import {
-    ChangeDetectionStrategy,
-    Component,
-    computed,
-    contentChild,
-    HostBinding,
-    Inject,
-    Input,
-    input,
-    model,
-    output,
-    signal,
-    ViewEncapsulation,
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  contentChild,
+  HostBinding,
+  Inject,
+  Input,
+  input,
+  model,
+  output,
+  signal,
+  ViewEncapsulation,
 } from '@angular/core';
-import { FormValueControl } from '@angular/forms/signals';
+
 import { BooleanLike, coerceBooleanProperty, coerceNumberProperty, NumberLike } from '@ardium-pl/devkit';
 import { SimpleItemStorage, SimpleItemStorageHost } from '../_internal/item-storages/simple-item-storage';
 import { _NgModelComponentBase } from '../_internal/ngmodel-component';
 import { contextToInputs } from '../_internal/utils/context-to-inputs';
+import { ArdFormValueControl } from '../_internal/utils/signal-forms';
 import { ComponentColor } from '../types/colors.types';
 import { ArdOptionSimple, CompareWithFn, OptionContext } from '../types/item-storage.types';
 import { Nullable } from '../types/utility.types';
@@ -34,7 +35,7 @@ import { CheckboxListAlignType } from './checkbox-list.types';
 })
 export class ArdiumCheckboxListComponent
   extends _NgModelComponentBase
-  implements SimpleItemStorageHost, Omit<FormValueControl<any[]>, 'readonly' | 'disabled'>
+  implements SimpleItemStorageHost, Omit<ArdFormValueControl<any[]>, 'readonly' | 'disabled'>
 {
   protected override readonly _DEFAULTS!: ArdCheckboxListDefaults;
   constructor(@Inject(ARD_CHECKBOX_LIST_DEFAULTS) defaults: ArdCheckboxListDefaults) {
@@ -91,8 +92,7 @@ export class ArdiumCheckboxListComponent
     transform: v => coerceBooleanProperty(v),
   });
 
-  // @ts-expect-error to keep typed transform, but adhere to the FormValueControl interface
-  readonly maxLength = input<number, NumberLike>(this._DEFAULTS.maxLength, {
+  readonly maxLength = input<number | undefined, NumberLike>(this._DEFAULTS.maxLength, {
     transform: v => coerceNumberProperty(v, this._DEFAULTS.maxLength),
   });
 

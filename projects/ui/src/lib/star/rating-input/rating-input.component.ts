@@ -11,12 +11,13 @@ import {
   output,
   signal,
   viewChildren,
-  ViewEncapsulation
+  ViewEncapsulation,
 } from '@angular/core';
-import { FormValueControl } from '@angular/forms/signals';
+
 import { coerceNumberProperty, NumberLike } from '@ardium-pl/devkit';
 import { _FormFieldComponentBase } from '../../_internal/form-field-component';
 import { contextToInputs } from '../../_internal/utils/context-to-inputs';
+import { ArdFormValueControl } from '../../_internal/utils/signal-forms';
 import { ARD_FORM_FIELD_CONTROL, ArdFormFieldControl } from '../../form-field';
 import { ArdiumStarButtonComponent } from '../star-button/star-button.component';
 import { StarColor } from '../star.types';
@@ -38,7 +39,10 @@ import { ArdRatingInputStarButtonTemplateContext } from './rating-input.types';
     },
   ],
 })
-export class ArdiumRatingInputComponent extends _FormFieldComponentBase implements Omit<FormValueControl<number | null>, 'readonly' | 'disabled' | 'required'>, ArdFormFieldControl {
+export class ArdiumRatingInputComponent
+  extends _FormFieldComponentBase
+  implements Omit<ArdFormValueControl<number | null>, 'readonly' | 'disabled' | 'required'>, ArdFormFieldControl
+{
   readonly wrapperClasses = input<string>('');
 
   protected override readonly _DEFAULTS!: ArdRatingInputDefaults;

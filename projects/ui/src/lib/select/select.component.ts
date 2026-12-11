@@ -28,13 +28,14 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { FormValueControl } from '@angular/forms/signals';
+
 import { BooleanLike, NumberLike, coerceBooleanProperty, coerceNumberProperty } from '@ardium-pl/devkit';
 import { Observable, Subject } from 'rxjs';
 import { isFunction } from 'simple-bool';
 import { _FormFieldComponentBase } from '../_internal/form-field-component';
 import { ItemStorage, ItemStorageHost } from '../_internal/item-storages/dropdown-item-storage';
 import { contextToInputs } from '../_internal/utils/context-to-inputs';
+import { ArdFormValueControl } from '../_internal/utils/signal-forms';
 import { ArdiumDropdownPanelComponent } from '../dropdown-panel/dropdown-panel.component';
 import { DropdownPanelAppearance, DropdownPanelVariant } from '../dropdown-panel/dropdown-panel.types';
 import { ARD_FORM_FIELD_CONTROL } from '../form-field/form-field-child.token';
@@ -105,7 +106,7 @@ export class ArdiumSelectComponent
     OnInit,
     OnDestroy,
     ItemStorageHost,
-    Omit<FormValueControl<unknown[] | null>, 'readonly' | 'disabled' | 'required'>
+    Omit<ArdFormValueControl<unknown[] | null>, 'readonly' | 'disabled' | 'required'>
 {
   private readonly _platformId = inject(PLATFORM_ID);
 
@@ -192,8 +193,7 @@ export class ArdiumSelectComponent
   });
 
   //! number inputs
-  // @ts-expect-error to keep typed transform, but adhere to the FormValueControl interface
-  readonly maxLength = input<number, NumberLike>(this._DEFAULTS.maxSelectedItems, {
+  readonly maxLength = input<number | undefined, NumberLike>(this._DEFAULTS.maxSelectedItems, {
     transform: v => coerceNumberProperty(v, this._DEFAULTS.maxSelectedItems),
   });
   readonly itemDisplayLimit = input<number, NumberLike>(this._DEFAULTS.itemDisplayLimit, {

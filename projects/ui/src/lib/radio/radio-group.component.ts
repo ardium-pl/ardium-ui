@@ -1,19 +1,20 @@
 import {
-    ChangeDetectionStrategy,
-    Component,
-    HostBinding,
-    OnDestroy,
-    OutputRefSubscription,
-    ViewEncapsulation,
-    computed,
-    contentChildren,
-    effect,
-    model,
-    untracked
+  ChangeDetectionStrategy,
+  Component,
+  HostBinding,
+  OnDestroy,
+  OutputRefSubscription,
+  ViewEncapsulation,
+  computed,
+  contentChildren,
+  effect,
+  model,
+  untracked,
 } from '@angular/core';
-import { FormValueControl } from '@angular/forms/signals';
+
 import { TakeChance as Random } from 'take-chance';
 import { _FormFieldComponentBase, _formFieldComponentDefaults } from '../_internal/form-field-component';
+import { ArdFormValueControl } from '../_internal/utils/signal-forms';
 import { ARD_FORM_FIELD_CONTROL } from '../form-field/form-field-child.token';
 import { ArdiumRadioComponent } from './radio/radio.component';
 
@@ -40,7 +41,7 @@ import { ArdiumRadioComponent } from './radio/radio.component';
 })
 export class ArdiumRadioGroupComponent
   extends _FormFieldComponentBase
-  implements OnDestroy, Omit<FormValueControl<any>, 'readonly' | 'disabled' | 'required'>
+  implements OnDestroy, Omit<ArdFormValueControl<any>, 'readonly' | 'disabled' | 'required'>
 {
   private readonly _radios = contentChildren<ArdiumRadioComponent>(ArdiumRadioComponent, { descendants: true });
 

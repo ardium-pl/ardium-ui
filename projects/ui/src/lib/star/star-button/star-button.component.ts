@@ -1,7 +1,8 @@
 import { ChangeDetectionStrategy, Component, Inject, ViewEncapsulation, computed, contentChild, input } from '@angular/core';
-import { FormValueControl } from '@angular/forms/signals';
+
 import { _BooleanComponentBase } from '../../_internal/boolean-component';
 import { contextToInputs } from '../../_internal/utils/context-to-inputs';
+import { ArdFormValueControl } from '../../_internal/utils/signal-forms';
 import { ClickStrategy } from '../../types/utility.types';
 import { StarColor } from '../star.types';
 import { StarFillMode } from './../star.types';
@@ -19,7 +20,7 @@ import { ArdStarButtonStarTemplateContext } from './star-button.types';
 })
 export class ArdiumStarButtonComponent
   extends _BooleanComponentBase
-  implements Omit<FormValueControl<boolean>, 'readonly' | 'disabled' | 'required'>
+  implements Omit<ArdFormValueControl<boolean>, 'readonly' | 'disabled' | 'required'>
 {
   protected override readonly _DEFAULTS!: ArdStarButtonDefaults;
   constructor(@Inject(ARD_STAR_BUTTON_DEFAULTS) defaults: ArdStarButtonDefaults) {

@@ -8,10 +8,11 @@ import {
   model,
   OnChanges,
   SimpleChanges,
-  ViewEncapsulation
+  ViewEncapsulation,
 } from '@angular/core';
-import { FormValueControl } from '@angular/forms/signals';
+
 import { contextToInputs } from '../_internal/utils/context-to-inputs';
+import { ArdFormValueControl } from '../_internal/utils/signal-forms';
 import { SimpleComponentColor } from '../types/colors.types';
 import { _BooleanComponentBase } from './../_internal/boolean-component';
 import { ARD_CHECKBOX_DEFAULTS, ArdCheckboxDefaults } from './checkbox.defaults';
@@ -29,7 +30,7 @@ import { CheckboxLabelTemplateContext, CheckboxState, CheckboxTemplateContext } 
 })
 export class ArdiumCheckboxComponent
   extends _BooleanComponentBase
-  implements OnChanges, Omit<FormValueControl<boolean>, 'disabled' | 'readonly'>
+  implements OnChanges, Omit<ArdFormValueControl<boolean>, 'disabled' | 'readonly'>
 {
   protected override readonly _DEFAULTS!: ArdCheckboxDefaults;
   constructor(@Inject(ARD_CHECKBOX_DEFAULTS) defaults: ArdCheckboxDefaults) {
