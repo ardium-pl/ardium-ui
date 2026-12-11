@@ -1,3 +1,8 @@
+## v5.0.2
+
+- **Critical fix** Components did not function with Angular's Signal Forms interfaces.
+- Date Range Input was creating an infinite loop of value updates when used with Reactive Forms or Signal Forms.
+
 ## v5.0.1
 
 ### Bug fixes
