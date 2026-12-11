@@ -117,8 +117,7 @@ export abstract class _SimpleInputComponentBase
   readonly inputAttrs = input<Record<string, any>>(this._DEFAULTS.inputAttrs);
 
   //! number attribute setters/getters
-  // @ts-expect-error
-  readonly maxLength = input<number, NumberLike>(this._DEFAULTS.maxLength ?? INT_MAX, {
+  readonly maxLength = input<number | undefined, NumberLike>(this._DEFAULTS.maxLength ?? INT_MAX, {
     transform: v => coerceNumberProperty(v, this._DEFAULTS.maxLength ?? INT_MAX),
   });
 

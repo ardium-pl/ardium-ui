@@ -1,6 +1,6 @@
 import { computed, Directive, input, OnDestroy, OnInit, output } from '@angular/core';
 
-import { coerceBooleanProperty, trackBoundControl } from '@ardium-pl/devkit';
+import { BooleanLike, coerceBooleanProperty, trackBoundControl } from '@ardium-pl/devkit';
 import { TakeChance as Random } from 'take-chance';
 import { _FocusableComponentBase, _focusableComponentDefaults, _FocusableComponentDefaults } from './focusable-component';
 import { ArdFormUiControl } from './utils/signal-forms';
@@ -62,7 +62,9 @@ export abstract class _NgModelComponentBase
   //! form field related
   readonly invalid = input<boolean>(false);
   readonly touched = input<boolean>(false);
-  readonly required = input<boolean>(false);
+  readonly required = input<boolean, BooleanLike>(false, {
+    transform: v => coerceBooleanProperty(v),
+  });
 
   readonly control = trackBoundControl(this);
 

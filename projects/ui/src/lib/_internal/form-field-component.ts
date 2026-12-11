@@ -24,10 +24,5 @@ export abstract class _FormFieldComponentBase
 {
   protected override readonly _DEFAULTS!: _FormFieldComponentDefaults;
 
-  // @ts-expect-error to keep typed transform, but adhere to the ArdFormFieldControl interface
-  readonly required = input<boolean, BooleanLike>(false, {
-    transform: v => coerceBooleanProperty(v),
-  });
-
   readonly isSuccess = input<boolean, BooleanLike>(false, { transform: v => coerceBooleanProperty(v) });
 }

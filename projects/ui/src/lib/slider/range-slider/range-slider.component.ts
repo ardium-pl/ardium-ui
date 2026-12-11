@@ -115,7 +115,7 @@ export class ArdiumRangeSliderComponent extends _AbstractSlider<SliderRange> imp
   //! methods for programmatic manipulation
   reset(): void {
     if (this.disabled() || this.readonly()) return;
-    this._setValue({ from: -this.min(), to: this.max() });
+    this._setValue({ from: -this.min()!, to: this.max()! });
   }
 
   //! track overlay getters
@@ -146,8 +146,8 @@ export class ArdiumRangeSliderComponent extends _AbstractSlider<SliderRange> imp
 
   //! position calculators
   protected _percentValueToValue(percent: number, handleId: number): SliderRange {
-    const minMaxDifference = Math.abs(this.min() - this.max());
-    let newVal = percent * minMaxDifference + this.min();
+    const minMaxDifference = Math.abs(this.min()! - this.max()!);
+    let newVal = percent * minMaxDifference + this.min()!;
     //round to 9 decimal places to avoid floating point arithmetic errors
     //9 is an arbitrary number that just works well. ¯\_(ツ)_/¯
     newVal = roundToPrecision(newVal, 9);
@@ -182,10 +182,10 @@ export class ArdiumRangeSliderComponent extends _AbstractSlider<SliderRange> imp
   }
 
   protected readonly _handlePositions = computed<[number, number]>(() => {
-    const minMaxDifference = Math.abs(this.min() - this.max());
+    const minMaxDifference = Math.abs(this.min()! - this.max()!);
     const value = this.unnormalizedValue();
-    const pos1 = (value.from - this.min()) / minMaxDifference;
-    const pos2 = (value.to - this.min()) / minMaxDifference;
+    const pos1 = (value.from - this.min()!) / minMaxDifference;
+    const pos2 = (value.to - this.min()!) / minMaxDifference;
     return [pos1, pos2];
   });
 

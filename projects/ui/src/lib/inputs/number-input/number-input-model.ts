@@ -5,8 +5,8 @@ import { ArdTransformer } from '../input-transformers';
 import { ArdNumberInputMinMaxBehavior } from './number-input.types';
 
 export interface NumberInputModelHost {
-  readonly max: Signal<number | null>;
-  readonly min: Signal<number | null>;
+  readonly max: Signal<number | null | undefined>;
+  readonly min: Signal<number | null | undefined>;
   readonly minMaxBehavior: Signal<ArdNumberInputMinMaxBehavior>;
   readonly maxDecimalPlaces: Signal<number>;
   readonly fixedDecimalPlaces: Signal<boolean>;
@@ -99,7 +99,7 @@ export class NumberInputModel {
     if (!v) return '';
 
     const min = this._ardHostCmp.min();
-    const allowsNegative = min === null || min < 0;
+    const allowsNegative = min == null || min < 0;
     const transformerFn = this._ardHostCmp.allowFloat()
       ? allowsNegative
         ? ArdTransformer.Float
@@ -145,8 +145,8 @@ export class NumberInputModel {
     const numericValue = Number(numericString);
     const min = this._ardHostCmp.min();
     const max = this._ardHostCmp.max();
-    if (max !== null && numericValue > max) return max.toString();
-    if (min !== null && numericValue < min) return min.toString();
+    if (max != null && numericValue > max) return max.toString();
+    if (min != null && numericValue < min) return min.toString();
     return v;
   }
   private _cleanupNumberString(v: string): string {

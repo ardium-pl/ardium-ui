@@ -59,7 +59,7 @@ export abstract class _FileInputComponentBase
   override ngOnInit(): void {
     super.ngOnInit();
     if (!isPlatformBrowser(this._platformId)) return;
-    
+
     if (!(window.File && window.FileReader && window.Blob)) {
       console.error(
         new Error(
@@ -74,14 +74,15 @@ export abstract class _FileInputComponentBase
 
   //! settings
   readonly multiple = input<boolean, BooleanLike>(false, { transform: v => coerceBooleanProperty(v) });
-  // @ts-expect-error
-  readonly maxLength = input<number, NumberLike>(0, { transform: v => coerceNumberProperty(v, 0) });
+  readonly maxLength = input<number | undefined, NumberLike>(0, { transform: v => coerceNumberProperty(v, 0) });
   /**
    * @deprecated Use `[maxLength]` instead.
    */
   readonly maxFiles = input<undefined, never>(undefined, { transform: () => undefined });
 
-  readonly fileLimit = computed<number>(() => (this.multiple() ? (this.maxLength() > 1 ? this.maxLength() : Infinity) : 1));
+  readonly fileLimit = computed<number>(() =>
+    this.multiple() ? (this.maxLength() && this.maxLength()! > 1 ? this.maxLength()! : Infinity) : 1
+  );
 
   readonly blockAfterUpload = input<boolean, BooleanLike>(false, { transform: v => coerceBooleanProperty(v) });
 

@@ -10,7 +10,7 @@ import { BooleanLike, NumberLike } from '@ardium-pl/devkit';
  * @category control
  * @publicApi 22.0
  */
-export interface ArdFormUiControl<TValue> {
+export interface ArdFormUiControl<TValue, TMinMax = TValue> {
   /**
    * An input to receive the errors for the field. If implemented, the `Field` directive will
    * automatically bind errors from the bound field to this input.
@@ -75,8 +75,8 @@ export interface ArdFormUiControl<TValue> {
    * automatically bind the min value from the bound field to this input.
    */
   readonly min?:
-    | InputSignal<NonNullable<TValue> | undefined>
-    | InputSignalWithTransform<NonNullable<TValue> | undefined, NumberLike>;
+    | InputSignal<NonNullable<TMinMax> | undefined>
+    | InputSignalWithTransform<NonNullable<TMinMax> | undefined, NumberLike>;
   /**
    * An input to receive the min length for the field. If implemented, the `Field` directive will
    * automatically bind the min length from the bound field to this input.
@@ -87,8 +87,8 @@ export interface ArdFormUiControl<TValue> {
    * automatically bind the max value from the bound field to this input.
    */
   readonly max?:
-    | InputSignal<NonNullable<TValue> | undefined>
-    | InputSignalWithTransform<NonNullable<TValue> | undefined, NumberLike>;
+    | InputSignal<NonNullable<TMinMax> | undefined>
+    | InputSignalWithTransform<NonNullable<TMinMax> | undefined, NumberLike>;
   /**
    * An input to receive the max length for the field. If implemented, the `Field` directive will
    * automatically bind the max length from the bound field to this input.
@@ -133,7 +133,7 @@ export interface ArdFormUiControl<TValue> {
  * @category control
  * @publicApi 22.0
  */
-export interface ArdFormValueControl<TValue> extends ArdFormUiControl<TValue> {
+export interface ArdFormValueControl<TValue, TMinMax = TValue> extends ArdFormUiControl<TValue, TMinMax> {
   /**
    * The value is the only required property in this contract. A component that wants to integrate
    * with the `Field` directive via this contract, *must* provide a `model()` that will be kept in

@@ -68,8 +68,7 @@ export class ArdiumRatingInputComponent
   }
 
   //! stars
-  // @ts-expect-error
-  readonly max = input<number, NumberLike>(this._DEFAULTS.max, { transform: v => coerceNumberProperty(v, this._DEFAULTS.max) });
+  readonly max = input<number | undefined, NumberLike>(this._DEFAULTS.max, { transform: v => coerceNumberProperty(v, this._DEFAULTS.max) });
 
   readonly starButtonInstances = viewChildren<ArdiumStarButtonComponent>('starButton');
   private readonly _highlightedStarIndex = signal<number | null>(null);
@@ -119,7 +118,7 @@ export class ArdiumRatingInputComponent
     if (!this.starButtonInstances() || this._currentFocusIndex === null) return;
 
     let nextIndex = this._currentFocusIndex + offset;
-    nextIndex = Math.min(nextIndex, this.max() - 1);
+    nextIndex = Math.min(nextIndex, this.max()! - 1);
     nextIndex = Math.max(nextIndex, 0);
 
     this.focusStarButtonByIndex(nextIndex);
@@ -182,13 +181,13 @@ export class ArdiumRatingInputComponent
   private _onEndPress(event: KeyboardEvent): void {
     event.preventDefault();
     this._suppressFocusEvents();
-    this.focusStarButtonByIndex(this.max() - 1);
+    this.focusStarButtonByIndex(this.max()! - 1);
   }
   private _onTabPress(withShift: boolean): void {
     if (withShift) {
       this.focusStarButtonByIndex(0);
     } else {
-      this.focusStarButtonByIndex(this.max() - 1);
+      this.focusStarButtonByIndex(this.max()! - 1);
     }
   }
 

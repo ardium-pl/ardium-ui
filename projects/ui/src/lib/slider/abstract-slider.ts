@@ -81,7 +81,7 @@ export const _asbtractSliderDefaults: _AsbtractSliderDefaults = {
 @Directive()
 export abstract class _AbstractSlider<T>
   extends _NgModelComponentBase
-  implements Omit<ArdFormValueControl<T>, 'readonly' | 'disabled'>
+  implements Omit<ArdFormValueControl<T, number>, 'readonly' | 'disabled'>
 {
   abstract readonly componentId: string;
   abstract readonly componentName: string;
@@ -98,8 +98,8 @@ export abstract class _AbstractSlider<T>
       untracked(() => this._cleanupValueAfterMinMaxStepChange());
     });
     effect(() => {
-      const min = this.min();
-      const max = this.max();
+      const min = this.min()!;
+      const max = this.max()!;
       if (min >= max) {
         throw new Error(
           `ARD-FT${this.componentId}0: Cannot set <ard-${this.componentName}>'s [min] to a value greater than or equal to [max], got min=${min} and max=${max}.`
@@ -117,12 +117,10 @@ export abstract class _AbstractSlider<T>
   protected readonly viewContainerRef = inject(ViewContainerRef);
 
   //! min, max, step sizes
-  // @ts-expect-error
-  readonly min = input<number, NumberLike>(this._DEFAULTS.min, {
+  readonly min = input<number | undefined, NumberLike>(this._DEFAULTS.min, {
     transform: v => coerceNumberProperty(v, this._DEFAULTS.min),
   });
-  // @ts-expect-error
-  readonly max = input<number, NumberLike>(this._DEFAULTS.max, {
+  readonly max = input<number | undefined, NumberLike>(this._DEFAULTS.max, {
     transform: v => coerceNumberProperty(v, this._DEFAULTS.max),
   });
 
@@ -145,7 +143,7 @@ export abstract class _AbstractSlider<T>
     transform: v => coerceNumberProperty(v, this._DEFAULTS.shiftMultiplier),
   });
 
-  protected readonly _stepSizeComputed = computed<number>(() => this.step() / Math.abs(this.min() - this.max()));
+  protected readonly _stepSizeComputed = computed<number>(() => this.step() / Math.abs(this.min()! - this.max()!));
 
   //! value ticks
   readonly showValueTicks = input<boolean, BooleanLike>(this._DEFAULTS.showValueTicks, {
@@ -229,7 +227,7 @@ export abstract class _AbstractSlider<T>
     const transitionDuration = Math.min(80, formulaResultRounded);
     return transitionDuration + 'ms';
   });
-  private readonly _totalSteps = computed<number>(() => (this.max() - this.min()) / this.step());
+  private readonly _totalSteps = computed<number>(() => (this.max()! - this.min()!) / this.step());
 
   //! value input & output
   //! abstract here
@@ -262,17 +260,17 @@ export abstract class _AbstractSlider<T>
   //! helper methods
   protected _clampValue(v: number): number {
     //clamp between min and max
-    v = Math.min(v, this.max());
-    v = Math.max(v, this.min());
+    v = Math.min(v, this.max()!);
+    v = Math.max(v, this.min()!);
     //round to the nearest step
-    v -= this.min();
+    v -= this.min()!;
     v = roundToMultiple(v, this.step());
-    v += this.min();
+    v += this.min()!;
     return v;
   }
   protected _valueToPercent(v: number): number {
-    const minMaxDifference = Math.abs(this.min() - this.max());
-    return (v - this.min()) / minMaxDifference;
+    const minMaxDifference = Math.abs(this.min()! - this.max()!);
+    return (v - this.min()!) / minMaxDifference;
   }
 
   //! tooltip

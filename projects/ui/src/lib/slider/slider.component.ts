@@ -82,7 +82,7 @@ export class ArdiumSliderComponent extends _AbstractSlider<number> implements On
 
   //! methods for programmatic manipulation
   reset(): void {
-    this._setValue(this.min());
+    this._setValue(this.min()!);
   }
   increment(steps = 1): void {
     this._offset(steps, false);
@@ -107,16 +107,16 @@ export class ArdiumSliderComponent extends _AbstractSlider<number> implements On
 
   //! position calculators
   protected _percentValueToValue(percent: number): number {
-    const minMaxDifference = Math.abs(this.min() - this.max());
-    const newVal = percent * minMaxDifference + this.min();
+    const minMaxDifference = Math.abs(this.min()! - this.max()!);
+    const newVal = percent * minMaxDifference + this.min()!;
     //round to 9 decimal places to avoid floating point arithmetic errors
     //9 is an arbitrary number that just works well. ¯\_(ツ)_/¯
     return roundToPrecision(newVal, 9);
   }
 
   protected readonly _handlePositions = computed<[number, number]>(() => {
-    const minMaxDifference = Math.abs(this.min() - this.max());
-    const percentPosition = (this.value() - this.min()) / minMaxDifference;
+    const minMaxDifference = Math.abs(this.min()! - this.max()!);
+    const percentPosition = (this.value() - this.min()!) / minMaxDifference;
     return [percentPosition, percentPosition];
   });
 }

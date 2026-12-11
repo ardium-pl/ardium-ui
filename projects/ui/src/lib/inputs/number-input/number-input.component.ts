@@ -178,12 +178,10 @@ export class ArdiumNumberInputComponent
   }>({ alias: 'quickChange' });
 
   //! min/max and number type
-  // @ts-expect-error
-  readonly min = input<number, NumberLike>(this._DEFAULTS.min ?? -Infinity, {
+  readonly min = input<number | undefined, NumberLike>(this._DEFAULTS.min ?? -Infinity, {
     transform: v => coerceNumberProperty(v, this._DEFAULTS.min ?? -Infinity),
   });
-  // @ts-expect-error
-  readonly max = input<number, NumberLike>(this._DEFAULTS.max ?? Infinity, {
+  readonly max = input<number | undefined, NumberLike>(this._DEFAULTS.max ?? Infinity, {
     transform: v => coerceNumberProperty(v, this._DEFAULTS.max ?? Infinity),
   });
 
@@ -249,8 +247,8 @@ export class ArdiumNumberInputComponent
 
     const min = this.min();
     const max = this.max();
-    if (direction === 1 && max !== null && num >= max && hasAnyValue) return;
-    if (direction === -1 && min !== null && num <= min && hasAnyValue) return;
+    if (direction === 1 && max != null && num >= max && hasAnyValue) return;
+    if (direction === -1 && min != null && num <= min && hasAnyValue) return;
 
     if (event) event.stopPropagation();
 
@@ -287,12 +285,12 @@ export class ArdiumNumberInputComponent
   readonly canIncrement = computed<boolean>(() => {
     const num = this.inputModel.numberValue();
     const max = this.max();
-    return !isDefined(num) || (max !== null && num < max) || max === null;
+    return !isDefined(num) || (max != null && num < max) || max == null;
   });
   readonly canDecrement = computed<boolean>(() => {
     const num = this.inputModel.numberValue();
     const min = this.min();
-    return !isDefined(num) || (min !== null && num > min) || min === null;
+    return !isDefined(num) || (min != null && num > min) || min == null;
   });
 
   //! event handlers
@@ -302,7 +300,7 @@ export class ArdiumNumberInputComponent
 
     if (newVal === '-') {
       const min = this.min();
-      if (min !== null && min >= 0) {
+      if (min != null && min >= 0) {
         this.inputModel.updateValueOnInput('', this.minMaxBehavior() === ArdNumberInputMinMaxBehavior.AdjustOnInput);
       }
       return;
