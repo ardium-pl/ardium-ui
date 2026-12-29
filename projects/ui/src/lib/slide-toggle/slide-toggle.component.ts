@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, Inject, ViewEncapsulation, computed, input } from '@angular/core';
+import { AbstractControl, ValidationErrors } from '@angular/forms';
 import { ComponentColor } from '../types/colors.types';
 import { Nullable } from '../types/utility.types';
 import { _BooleanComponentBase } from './../_internal/boolean-component';
@@ -23,6 +24,11 @@ export class ArdiumSlideToggleComponent extends _BooleanComponentBase {
   protected readonly _componentName = 'slide-toggle';
 
   readonly wrapperClass = input<Nullable<string>>(undefined);
+
+  //! validation
+  protected override _getValidationErrors(value: boolean | null, control: AbstractControl): ValidationErrors | null {
+    return this._getRequiredTrueErrors(value, control);
+  }
 
   //! appearance
   readonly color = input<ComponentColor>(this._DEFAULTS.color);

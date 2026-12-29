@@ -68,7 +68,13 @@ export class ArdiumFileInputComponent extends _FileInputComponentBase {
 
   readonly clearButtonTitle = input<string>(this._DEFAULTS.clearButtonTitle);
 
-  readonly shouldShowClearButton = computed<boolean>(() => this.clearable() && !this.disabled() && !this.readonly() && Boolean(this.value()));
+  readonly shouldShowClearButton = computed<boolean>(
+    () =>
+      this.clearable() &&
+      !this.disabled() &&
+      !this.readonly() &&
+      (Boolean(this.value()) || this._rejectedFiles().length > 0)
+  );
 
   onClearButtonClick(event: MouseEvent): void {
     if (this.disabled() || this.readonly()) return;
@@ -83,7 +89,9 @@ export class ArdiumFileInputComponent extends _FileInputComponentBase {
     if (this.disabled() || this.readonly()) return;
     if (!this.clearable()) return;
 
+    this._rejectedFiles.set([]);
     this.value.set(null);
+    this._revalidate();
     this.clearEvent.emit();
   }
 

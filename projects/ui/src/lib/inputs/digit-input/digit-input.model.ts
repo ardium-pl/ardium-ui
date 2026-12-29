@@ -1,5 +1,6 @@
 import { isPlatformBrowser } from '@angular/common';
 import { computed, effect, inject, PLATFORM_ID, signal } from '@angular/core';
+import { ValidationErrors } from '@angular/forms';
 import { coerceArrayProperty } from '@ardium-pl/devkit';
 import { isAnyString, isFunction, isNull, isNumber, isRegExp } from 'simple-bool';
 import {
@@ -104,6 +105,39 @@ export class DigitInputModel {
 
   readonly isValueFull = computed((): boolean => this._valueWithStatics()?.filter(v => v).length === this._configArray().length);
   readonly isValueEmpty = computed((): boolean => this._internalValue()?.filter(v => v).length === 0);
+
+  /**
+   * Checks if the code has a character in every field and if all characters are allowed by the config.
+   */
+  getCodeErrors(code: string): ValidationErrors | null {
+    const config = this._configArray();
+    const fields = config
+      .map((option, index) => ({ option, index, char: code.charAt(index).trim() }))
+      .filter((field): field is typeof field & { option: DigitInputAcceptObject } => !('static' in field.option));
+    const filledFields = fields.filter(field => field.char);
+    // a code without any characters is empty, not incomplete
+    if (filledFields.length === 0) return null;
+
+    const errors: ValidationErrors = {};
+    if (filledFields.length < fields.length) {
+      errors['incompleteCode'] = { requiredLength: fields.length, actualLength: filledFields.length };
+    }
+    // characters already held by the model have been accepted before
+    if (code !== this.stringValue()) {
+      const invalidIndexes = filledFields
+        .filter(({ option, index, char }) => !this._isCharAccepted(char, code.substring(0, index), option))
+        .map(field => field.index);
+      if (invalidIndexes.length > 0) {
+        errors['invalidCharacters'] = { actualValue: code, invalidIndexes };
+      }
+    }
+    return Object.keys(errors).length > 0 ? errors : null;
+  }
+  private _isCharAccepted(char: string, before: string, { accept }: DigitInputAcceptObject): boolean {
+    if (isFunction(accept)) return accept(char, before);
+    const regExp = isRegExp(accept) ? accept : new RegExp(`[${_sanitizeRegExpString(accept)}]`);
+    return regExp.test(char);
+  }
 
   isDefinedAtIndex(index: number): boolean {
     return !!this._internalValue()?.[index];

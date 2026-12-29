@@ -13,11 +13,13 @@ import {
   viewChildren,
   ViewEncapsulation,
 } from '@angular/core';
+import { ValidationErrors } from '@angular/forms';
 
 import { coerceNumberProperty, NumberLike } from '@ardium-pl/devkit';
 import { _FormFieldComponentBase } from '../../_internal/form-field-component';
 import { contextToInputs } from '../../_internal/utils/context-to-inputs';
 import { ArdFormValueControl } from '../../_internal/utils/signal-forms';
+import { getMinMaxErrors, getStepErrors, mergeErrors } from '../../_internal/validation/validation-errors';
 import { ARD_FORM_FIELD_CONTROL, ArdFormFieldControl } from '../../form-field';
 import { ArdiumStarButtonComponent } from '../star-button/star-button.component';
 import { StarColor } from '../star.types';
@@ -69,6 +71,12 @@ export class ArdiumRatingInputComponent
 
   //! stars
   readonly max = input<number | undefined, NumberLike>(this._DEFAULTS.max, { transform: v => coerceNumberProperty(v, this._DEFAULTS.max) });
+
+  //! validation
+  protected override _getValidationErrors(value: any): ValidationErrors | null {
+    if (typeof value !== 'number') return null;
+    return mergeErrors(getMinMaxErrors([value], 0, this.max()), getStepErrors([value], 1));
+  }
 
   readonly starButtonInstances = viewChildren<ArdiumStarButtonComponent>('starButton');
   private readonly _highlightedStarIndex = signal<number | null>(null);

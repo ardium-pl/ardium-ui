@@ -12,6 +12,7 @@ import {
   viewChild,
 } from '@angular/core';
 
+import { ValidationErrors } from '@angular/forms';
 import { BooleanLike, coerceBooleanProperty, coerceNumberProperty, NumberLike } from '@ardium-pl/devkit';
 import {
   _FormFieldComponentBase,
@@ -19,6 +20,7 @@ import {
   _formFieldComponentDefaults,
 } from '../_internal/form-field-component';
 import { ArdFormValueControl } from '../_internal/utils/signal-forms';
+import { getMaxLengthErrors } from '../_internal/validation/validation-errors';
 import { ArdPlaceholderContext } from '../types/templates.types';
 import { SimpleOneAxisAlignment } from './../types/alignment.types';
 import { FormElementAppearance, FormElementVariant } from './../types/theming.types';
@@ -130,6 +132,11 @@ export abstract class _SimpleInputComponentBase
 
   //! value two-way binding
   readonly value = model<string>('');
+
+  //! validation
+  protected override _getValidationErrors(value: any): ValidationErrors | null {
+    return getMaxLengthErrors(value, this.maxLength());
+  }
 
   //! event emitters
   readonly inputEvent = output<string>({ alias: 'input' });

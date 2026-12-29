@@ -45,7 +45,7 @@ export interface ArdSelectDefaults extends _FormFieldComponentDefaults {
   sortMultipleValues: boolean;
   searchCaseSensitive: boolean;
   keepSearchAfterSelect: boolean;
-  maxSelectedItems: number;
+  maxLength: number;
   itemDisplayLimit: number;
   searchFn: SearchFn;
   compareWith: Nullable<CompareWithFn>;
@@ -64,8 +64,8 @@ export interface ArdSelectDefaults extends _FormFieldComponentDefaults {
   clearable: boolean;
   searchable: boolean;
   addCustom: boolean | AddCustomFn<any> | AddCustomFn<Promise<any>>;
-    PrefixComponent?: Type<ArdFormFieldFramePrefixSuffix>;
-    SuffixComponent?: Type<ArdFormFieldFramePrefixSuffix>;
+  PrefixComponent?: Type<ArdFormFieldFramePrefixSuffix>;
+  SuffixComponent?: Type<ArdFormFieldFramePrefixSuffix>;
   OptionComponent?: Type<ArdSelectOptionComponent>;
   OptgroupComponent?: Type<ArdSelectOptgroupComponent>;
   ValueComponent?: Type<ArdSelectValueComponent>;
@@ -105,7 +105,7 @@ const _selectDefaults: ArdSelectDefaults = {
   sortMultipleValues: false,
   searchCaseSensitive: false,
   keepSearchAfterSelect: false,
-  maxSelectedItems: Infinity,
+  maxLength: Infinity,
   itemDisplayLimit: Infinity,
   compareWith: undefined,
   appearance: FormElementAppearance.Outlined,

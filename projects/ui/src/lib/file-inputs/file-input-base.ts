@@ -13,6 +13,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { ValidationErrors } from '@angular/forms';
 
 import {
   BooleanLike,
@@ -26,6 +27,7 @@ import {
 import { isDefined } from 'simple-bool';
 import { _FormFieldComponentBase } from '../_internal/form-field-component';
 import { ArdFormValueControl } from '../_internal/utils/signal-forms';
+import { mergeErrors } from '../_internal/validation/validation-errors';
 import { Nullable } from '../types/utility.types';
 import { _FileInputBaseDefaults } from './file-input-base.defaults';
 import { FileInputFailedUpload, FileInputFailedUploadReason, FileInputFileTypes } from './file-input-types';
@@ -47,6 +49,12 @@ export abstract class _FileInputComponentBase
     });
     effect(() => {
       this._updateElementValue();
+    });
+    effect(() => {
+      // the last selection does not matter anymore if the value was changed programmatically
+      if (this.value() !== this._valueAfterSelection) {
+        this._rejectedFiles.set([]);
+      }
     });
   }
 
@@ -147,6 +155,56 @@ export abstract class _FileInputComponentBase
     return v;
   });
 
+  //! validation
+  /** Files rejected during the last selection. They never become a part of the value. */
+  protected readonly _rejectedFiles = signal<FileInputFailedUpload[]>([]);
+
+  private _valueAfterSelection: File | File[] | null = null;
+
+  private _setRejectedFiles(files: FileInputFailedUpload[]): void {
+    this._valueAfterSelection = this.value();
+    this._rejectedFiles.set(files);
+    this._revalidate();
+  }
+  /**
+   * Discards the user's input which did not become a part of the value. Called by Signal Forms when the field is reset.
+   */
+  reset(): void {
+    this._onControlReset();
+    this._revalidate();
+  }
+
+  protected override _onControlReset(): void {
+    this._rejectedFiles.set([]);
+  }
+  protected override _getParseErrors(): ValidationErrors | null {
+    return this._getFailedFilesErrors(this._rejectedFiles());
+  }
+  protected override _getValidationErrors(value: any): ValidationErrors | null {
+    const files: File[] = (Array.isArray(value) ? value : [value]).filter(v => v instanceof File);
+    const failedFiles = this._filterFilesOnValueChange(files).failedFiles;
+    if (this._isShowingValue(value)) {
+      failedFiles.push(...this._rejectedFiles());
+    }
+    return this._getFailedFilesErrors(failedFiles);
+  }
+  private _getFailedFilesErrors(failedFiles: FileInputFailedUpload[]): ValidationErrors | null {
+    const Reason = FileInputFailedUploadReason;
+    const tooMany = failedFiles.filter(v => v.reason === Reason.TooManyFiles);
+    const tooBig = failedFiles.filter(v => v.reason === Reason.FileTooBig);
+    const wrongType = failedFiles.filter(v => v.reason !== Reason.TooManyFiles && v.reason !== Reason.FileTooBig);
+
+    return mergeErrors(
+      tooMany.length > 0
+        ? { maxlength: { requiredLength: this.fileLimit(), actualLength: this.fileLimit() + tooMany.length } }
+        : null,
+      tooBig.length > 0
+        ? { fileMaxSize: { requiredMaxSize: this.maxFileSizeBytes(), actualSizes: tooBig.map(v => v.file.size) } }
+        : null,
+      wrongType.length > 0 ? { fileType: { accept: this.acceptString(), invalidFiles: wrongType.map(v => v.file.name) } } : null
+    );
+  }
+
   private _setValue(v: File | File[] | null): void {
     if (!isDefined(v)) {
       this.value.set(null);
@@ -209,6 +267,7 @@ export abstract class _FileInputComponentBase
         .then(fileOrFiles => {
           this._isFilePickerOpen = false;
           if (!fileOrFiles) {
+            this._setRejectedFiles([]);
             this.value.set(null);
             return;
           }
@@ -220,6 +279,7 @@ export abstract class _FileInputComponentBase
             this.failedUploadEvent.emit(failedFiles);
           }
           this._setValue(acceptedFiles);
+          this._setRejectedFiles(failedFiles);
         });
       return;
     }
@@ -286,6 +346,7 @@ export abstract class _FileInputComponentBase
     }
 
     this._setValue(acceptedFiles);
+    this._setRejectedFiles(failedFiles);
     this._emitTouched();
   }
   onFileInputChange(): void {
@@ -299,6 +360,12 @@ export abstract class _FileInputComponentBase
       this.failedUploadEvent.emit(failedFiles);
     }
     this._setValue(acceptedFiles);
+    this._setRejectedFiles(failedFiles);
+  }
+  onFileInputCancel(): void {
+    this._isFilePickerOpen = false;
+    // allows getting rid of the errors without having to select a valid file
+    this._setRejectedFiles([]);
   }
 
   //! touched event handling
@@ -382,7 +449,7 @@ export abstract class _FileInputComponentBase
 
           const extension = '.' + file.name.split('.').at(-1)?.toLowerCase();
           for (const entry of acceptEntries) {
-            if (extension === entry) {
+            if (extension === entry || (entry.includes('/') && isMimeTypeMatching(file, entry))) {
               acceptedFiles.push(file);
               continue fileLoop;
             }

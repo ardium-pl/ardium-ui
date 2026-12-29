@@ -11,9 +11,11 @@ import {
   SimpleChanges,
   ViewEncapsulation,
 } from '@angular/core';
+import { ValidationErrors } from '@angular/forms';
 import { coerceNumberProperty, NumberLike } from '@ardium-pl/devkit';
 import { roundToPrecision } from 'more-rounding';
 import { isNumber, isObject } from 'simple-bool';
+import { mergeErrors } from '../../_internal/validation/validation-errors';
 import { _AbstractSlider } from '../abstract-slider';
 import { ARD_SLIDER_DEFAULTS, ArdSliderDefaults } from '../slider.defaults';
 import { SliderRange, SliderTooltipContext } from '../slider.types';
@@ -86,6 +88,19 @@ export class ArdiumRangeSliderComponent extends _AbstractSlider<SliderRange> imp
   readonly minimumDistance = input<number, NumberLike>(this._DEFAULTS.minimumDistance, {
     transform: v => coerceNumberProperty(v, this._DEFAULTS.minimumDistance),
   });
+
+  //! validation
+  protected override _getValidationErrors(value: any): ValidationErrors | null {
+    if (!this._isValidObject(value)) return null;
+
+    const requiredDistance = this.step() * this.minimumDistance();
+    // rounding prevents floating point arithmetic errors
+    const actualDistance = roundToPrecision(Math.abs(value.to - value.from), 9);
+    return mergeErrors(
+      this._getSliderErrors([value.from, value.to]),
+      actualDistance < roundToPrecision(requiredDistance, 9) ? { minimumDistance: { requiredDistance, actualDistance } } : null
+    );
+  }
 
   //! tooltip updater
   protected readonly _tooltipValue = computed<SliderRange<string>>(() => {

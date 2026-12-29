@@ -241,6 +241,30 @@
   <div>Touched: {{ form.controls.fruit.touched }}</div>
 </div>
 <div class="master flex">
+  <span class="title">Select with Reactive Forms being changed programmatically</span>
+  <ard-select
+    [options]="fruits"
+    multiselectable
+    [formControl]="form.controls.fruits"
+  />
+  <div>{{ form.controls.fruits.value }}</div>
+  <div>Touched: {{ form.controls.fruits.touched }}</div>
+  <button (click)="form.controls.fruits.setValue(['Banana'])">Set value to banana</button>
+</div>
+<div class="master flex">
+  <span class="title">Select with options being changed in time</span>
+  <ard-select
+    [options]="currentOptions()"
+    multiselectable
+    keepOpen
+    [formControl]="form.controls.fruitsChangedInTime"
+  />
+  <div>{{ form.controls.fruitsChangedInTime.value }}</div>
+  <div>Touched: {{ form.controls.fruitsChangedInTime.touched }}</div>
+  <button (click)="toggleOptions()">Toggle full or reduced options</button>
+  <div>Number of options: {{ currentOptions().length }}</div>
+</div>
+<div class="master flex">
   <span class="title">Select with editing mode changing</span>
   <ard-select
     [options]="fruits"

@@ -3,13 +3,17 @@ import {
   Component,
   computed,
   contentChild,
+  effect,
   Inject,
   input,
   output,
   SimpleChanges,
+  untracked,
   ViewEncapsulation,
 } from '@angular/core';
-import { isDate, isNull, isObject } from 'simple-bool';
+import { ValidationErrors } from '@angular/forms';
+import { isDate, isDefined, isNull, isObject } from 'simple-bool';
+import { getDateRangeErrors } from '../../_internal/validation/validation-errors';
 import { DateRange, isDateRange, PartialDateRange } from '../../calendar';
 import { ARD_FORM_FIELD_CONTROL } from '../../form-field/form-field-child.token';
 import { _AbstractDateInput } from './abstract-date-input';
@@ -50,6 +54,12 @@ export class ArdiumDateRangeInputComponent extends _AbstractDateInput<DateRange,
   protected override readonly _DEFAULTS!: ArdDateInputDefaults;
   constructor(@Inject(ARD_DATE_INPUT_DEFAULTS) defaults: ArdDateInputDefaults) {
     super(defaults);
+
+    // selecting only the start of the range does not change the value
+    effect(() => {
+      this.partialValue();
+      untracked(() => this._revalidate());
+    });
   }
 
   override onGeneralClick(event: MouseEvent): void {
@@ -96,6 +106,25 @@ export class ArdiumDateRangeInputComponent extends _AbstractDateInput<DateRange,
     if (a === b) return true;
     if (a === null || b === null) return false;
     return a.from.getTime() === b.from.getTime() && a.to.getTime() === b.to.getTime();
+  }
+
+  //! validation
+  protected override _onControlReset(): void {
+    // discard the range if only its start was selected
+    if (!this._isFullValue(this.partialValue())) {
+      this.partialValue.set(null);
+    }
+  }
+  protected override _getParseErrors(): ValidationErrors | null {
+    const partialValue = this.partialValue();
+    return isDefined(partialValue?.from) && !partialValue.to ? { dateRangeIncomplete: { from: partialValue.from } } : null;
+  }
+  protected override _getValidationErrors(value: any): ValidationErrors | null {
+    const partialValue = this.partialValue();
+    if (isDefined(partialValue?.from) && !partialValue.to && this._isShowingValue(value)) {
+      return getDateRangeErrors(partialValue, this._getDateConstraints());
+    }
+    return isDateRange(value) ? getDateRangeErrors(value, this._getDateConstraints()) : null;
   }
 
   readonly shouldDisplayPlaceholder = computed(() => {

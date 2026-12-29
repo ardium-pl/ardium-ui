@@ -82,7 +82,11 @@
 
       .ard-checkbox-list__item {
         gap: var(--ard-checkbox-list-item-gap-compact, 0.325rem);
-        height: var(--ard-checkbox-list-item-height-compact, 2rem);
+        min-height: var(--ard-checkbox-list-item-height-compact, 2rem);
+
+        > label {
+          min-height: var(--ard-checkbox-list-item-height-compact, 2rem);
+        }
       }
     }
     //! ALIGN TYPES

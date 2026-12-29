@@ -50,9 +50,9 @@ export class ArdiumRadioComponent extends _FocusableComponentBase {
    */
   readonly unselectEvent = output<void>({ alias: 'unselect' });
   /**
-   * The event emitter responsible for firing `change` events. Fired when the `selected` state is changed.
+   * @deprecated Use `(selectedChange)` instead.
    */
-  readonly changeEvent = output<boolean>({ alias: 'change' });
+  readonly changeEvent = output<void>({ alias: 'change' });
   /**
    * The event emitter responsible for firing `touched` events. Fired when the component is marked as touched (e.g., on blur).
    */
@@ -84,7 +84,6 @@ export class ArdiumRadioComponent extends _FocusableComponentBase {
 
     this.selected.set(next);
     this.selectedChange.emit(next);
-    this.changeEvent.emit(next);
     if (next) this.selectEvent.emit();
     else this.unselectEvent.emit();
     return true;

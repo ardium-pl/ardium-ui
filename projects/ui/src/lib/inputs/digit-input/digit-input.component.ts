@@ -19,6 +19,7 @@ import {
   viewChildren,
   ViewEncapsulation,
 } from '@angular/core';
+import { ValidationErrors } from '@angular/forms';
 
 import { BooleanLike, coerceBooleanProperty } from '@ardium-pl/devkit';
 import { Subscription } from 'rxjs';
@@ -79,6 +80,11 @@ export class ArdiumDigitInputComponent
       if (isFull) {
         this.finishValue.emit(this.model.stringValue());
       }
+    });
+    // the characters may change without changing the value
+    effect(() => {
+      this.model.stringValue();
+      untracked(() => this._revalidate());
     });
     // update input attrs
     effect(() => {
@@ -188,6 +194,32 @@ export class ArdiumDigitInputComponent
 
   readonly value = model<string | null>(null);
   readonly stringValue = this.model.stringValue;
+
+  //! validation
+  /**
+   * Discards the user's input which did not become a part of the value. Called by Signal Forms when the field is reset.
+   */
+  reset(): void {
+    this._onControlReset();
+    this._revalidate();
+  }
+
+  protected override _onControlReset(): void {
+    // discard the characters of an unfinished code
+    this.model.validateInputAndSetValueMultiple(this.value() ?? '', 0, true);
+  }
+  protected override _getParseErrors(): ValidationErrors | null {
+    // with [outputOnFinish], the value does not include the characters of an unfinished code
+    const isUnfinished = this.outputOnFinish() && !this.model.isValueFull() && !this.model.isValueEmpty();
+    return isUnfinished ? this.model.getCodeErrors(this.model.stringValue()) : null;
+  }
+  protected override _getValidationErrors(value: any): ValidationErrors | null {
+    if (!this.model.isConfigDefined()) return null;
+
+    const parseErrors = this._getParseErrors();
+    if (parseErrors && this._isShowingValue(value)) return parseErrors;
+    return typeof value === 'string' ? this.model.getCodeErrors(value) : null;
+  }
 
   //! event emitters
   /**

@@ -11,7 +11,10 @@ import { DataService } from './../../services/data.service';
   styleUrls: ['./select.page.scss'],
 })
 export class SelectPage {
-  constructor(private _logger: Logger, private _dataService: DataService) {}
+  constructor(
+    private _logger: Logger,
+    private _dataService: DataService
+  ) {}
   readonly log = this._logger.log;
 
   //* item lists
@@ -22,6 +25,13 @@ export class SelectPage {
   people = Array.from(this._dataService.peopleArray);
 
   cities = ['Gliwice', 'Katowice', 'Kraków', 'Łódź', 'Warszawa', 'Żory'];
+
+  readonly currentOptions = signal<string[]>(this.fruitsSmall);
+  toggleOptions() {
+    this.currentOptions.update(options => {
+      return options === this.fruitsSmall ? this.fruits : this.fruitsSmall;
+    });
+  }
 
   readonly selectedPeople = signal<string[]>([]);
   readonly selectedCities = signal<string[]>(['Kraków', 'Łódź']);
@@ -54,9 +64,7 @@ export class SelectPage {
   editModeEffect = effect(() => {
     this.isEditMode();
 
-    this.form.reset({
-      fruit: this.fruits.at(7)!,
-    });
+    this.form.controls.fruit.reset(this.fruits.at(7)!);
   });
 
   readonly isEditMode = signal<boolean>(false);
@@ -67,6 +75,8 @@ export class SelectPage {
 
   readonly form = new FormGroup({
     fruit: new FormControl<string>(this.fruits.at(7)!),
+    fruits: new FormControl<string[]>([this.fruits.at(7)!]),
+    fruitsChangedInTime: new FormControl<string[]>([]),
   });
 
   formLogger = this.form.valueChanges.subscribe(value => {

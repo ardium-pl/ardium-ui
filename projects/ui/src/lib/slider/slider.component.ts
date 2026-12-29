@@ -10,6 +10,7 @@ import {
   SimpleChanges,
   ViewEncapsulation,
 } from '@angular/core';
+import { ValidationErrors } from '@angular/forms';
 import { roundToPrecision } from 'more-rounding';
 import { contextToInputs } from '../_internal/utils/context-to-inputs';
 import { _AbstractSlider } from './abstract-slider';
@@ -70,6 +71,12 @@ export class ArdiumSliderComponent extends _AbstractSlider<number> implements On
   readonly tooltipComponent = this._DEFAULTS.TooltipComponent;
 
   readonly tooltipComponentInputs = contextToInputs(this.tooltipContext, this.tooltipComponent);
+
+  //! validation
+  protected override _getValidationErrors(value: any): ValidationErrors | null {
+    if (typeof value !== 'number') return null;
+    return this._getSliderErrors([value]);
+  }
 
   //! cleanup
   protected _cleanupValueAfterMinMaxStepChange(): void {

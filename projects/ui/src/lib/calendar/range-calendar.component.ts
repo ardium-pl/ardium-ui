@@ -1,9 +1,11 @@
 import { ChangeDetectionStrategy, Component, effect, Inject, model, output, untracked, ViewEncapsulation } from '@angular/core';
+import { ValidationErrors } from '@angular/forms';
 import { isDate, isDefined, isObject } from 'simple-bool';
+import { getDateRangeErrors } from '../_internal/validation/validation-errors';
 import { ARD_FORM_FIELD_CONTROL } from '../form-field/form-field-child.token';
 import { _AbstractCalendar } from './abstract-calendar';
 import { ARD_CALENDAR_DEFAULTS, ArdCalendarDefaults } from './calendar.defaults';
-import { DateRange, PartialDateRange } from './calendar.types';
+import { DateRange, isAnyDateRange, PartialDateRange } from './calendar.types';
 
 @Component({
   standalone: false,
@@ -78,6 +80,11 @@ export class ArdiumRangeCalendarComponent extends _AbstractCalendar<DateRange, P
   readonly startSelection = output<Date>();
 
   readonly endDate = this.selectionEnd.asReadonly();
+
+  //! validation
+  protected override _getValidationErrors(value: any): ValidationErrors | null {
+    return isAnyDateRange(value) ? getDateRangeErrors(value, this._getDateConstraints()) : null;
+  }
 
   protected override getValueForEmit(): DateRange | null {
     const value = this.value();

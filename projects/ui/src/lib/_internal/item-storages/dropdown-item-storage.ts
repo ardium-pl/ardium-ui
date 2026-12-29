@@ -1,4 +1,4 @@
-import { computed, effect, Signal, signal, WritableSignal } from '@angular/core';
+import { computed, effect, Signal, signal, untracked, WritableSignal } from '@angular/core';
 import { arraySignal } from '@ardium-pl/devkit';
 import { isEqual } from 'lodash';
 import { resolvePath } from 'resolve-object-path';
@@ -40,7 +40,7 @@ export interface ItemStorageHost {
 export class ItemStorage {
   constructor(private readonly _ardParentComp: ItemStorageHost) {
     effect(() => {
-      this._isValueObjectValid(this._ardParentComp.value());
+      this._printValueValidityWarnings(this._valueAsArray());
     });
   }
 
@@ -150,6 +150,13 @@ export class ItemStorage {
       highlighted: this._highlightedOptions().some(v => this._itemHasValueOf(item, v.value)),
     }))
   );
+  private readonly _unpopulatedOptionsByValue = computed<Map<any, ArdOption>>(() => {
+    const map = new Map<any, ArdOption>();
+    for (const item of this._unpopulatedOptions()) {
+      map.set(item.value, item);
+    }
+    return map;
+  });
 
   private _itemHasValueOf(option: ArdOption, valueToCompare: any): boolean {
     let findBy: (item: ArdOption) => boolean;
@@ -160,6 +167,9 @@ export class ItemStorage {
       findBy = item => item.value === valueToCompare;
     }
     return findBy(option);
+  }
+  private _valueExistsInOptions(value: any): boolean {
+    return this._unpopulatedOptionsByValue().has(value);
   }
 
   //! value
@@ -226,15 +236,18 @@ export class ItemStorage {
     )
   );
 
-  private _isValueObjectValid(ngModel: any[] | any): boolean {
-    return (isArray(ngModel) ? ngModel : [ngModel]).every(item => {
-      if (!isDefined(this._ardParentComp.compareWith) && isObject(item)) {
+  private _printValueValidityWarnings(value: any[]): boolean {
+    return value.every(v => {
+      if (!isDefined(this._ardParentComp.compareWith) && isObject(v)) {
         console.warn(
           `ARD-WA${this._ardParentComp._componentId}0: [valueFrom] can only point to a property of a primitive type. Define [compareWith] if using objects as a value is needed.`
         );
-        return false;
+        return;
       }
-      return true;
+      if (!this._valueExistsInOptions(v)) {
+        console.warn(`ARD-WA${this._ardParentComp._componentId}1: The value "${v}" does not match any of the available options.`);
+        return;
+      }
     });
   }
 
@@ -397,6 +410,24 @@ export class ItemStorage {
       return;
     }
     this.selectItem(item);
+  }
+  unselectItemsNotInOptions(): any[] {
+    this._unpopulatedOptions(); // trigger effect
+
+    const value = untracked(() => this._valueAsArray());
+    const valuesToUnselect = value.filter(item => !this._valueExistsInOptions(item));
+
+    if (valuesToUnselect.length > 0) {
+      console.warn(
+        `ARD-WA${this._ardParentComp._componentId}3: Available options have changed and the following selected values are no longer available and have been unselected: ${valuesToUnselect.join(', ')}`
+      );
+
+      const itemsToRemove = new Set(valuesToUnselect);
+      untracked(() => this._setValue(value.filter(value => !itemsToRemove.has(value))));
+
+      return valuesToUnselect;
+    }
+    return [];
   }
 
   //! highlighting

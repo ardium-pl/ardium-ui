@@ -10,6 +10,7 @@ import {
   SimpleChanges,
   ViewEncapsulation,
 } from '@angular/core';
+import { AbstractControl, ValidationErrors } from '@angular/forms';
 
 import { contextToInputs } from '../_internal/utils/context-to-inputs';
 import { ArdFormValueControl } from '../_internal/utils/signal-forms';
@@ -84,6 +85,11 @@ export class ArdiumCheckboxComponent
     if (changes['value']) {
       this.internalState.set(this.value() ? CheckboxState.Selected : CheckboxState.Unselected);
     }
+  }
+
+  //! validation
+  protected override _getValidationErrors(value: boolean | null, control: AbstractControl): ValidationErrors | null {
+    return this._getRequiredTrueErrors(value, control);
   }
 
   //! templates

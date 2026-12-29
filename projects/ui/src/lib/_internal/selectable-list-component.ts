@@ -1,10 +1,12 @@
 import { Directive, HostBinding, HostListener, Input, computed, effect, input, model, output, signal } from '@angular/core';
+import { ValidationErrors } from '@angular/forms';
 import { BooleanLike, coerceArrayProperty, coerceBooleanProperty, coerceNumberProperty } from '@ardium-pl/devkit';
 import { ArdFormFieldControl } from '../form-field/form-field-child.token';
 import { ArdOptionSimple, CompareWithFn, OptionContext } from '../types/item-storage.types';
 import { Nullable } from '../types/utility.types';
 import { _FormFieldComponentBase, _FormFieldComponentDefaults, _formFieldComponentDefaults } from './form-field-component';
 import { SimpleItemStorage, SimpleItemStorageHost } from './item-storages/simple-item-storage';
+import { getMaxLengthErrors } from './validation/validation-errors';
 
 export interface _SelectableListComponentDefaults extends _FormFieldComponentDefaults {
   valueFrom: string;
@@ -174,6 +176,11 @@ export abstract class _SelectableListComponentBase
 
   //! value input & output
   readonly value = model<any[] | any>();
+
+  //! validation
+  protected override _getValidationErrors(value: any): ValidationErrors | null {
+    return this.multiselectable() ? getMaxLengthErrors(value, this.maxLength()) : null;
+  }
 
   //! output events
   readonly addEvent = output<any[]>({ alias: 'add' });

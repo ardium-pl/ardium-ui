@@ -28,6 +28,7 @@ import { isDefined, isNull } from 'simple-bool';
 import { _FormFieldComponentBase } from '../_internal/form-field-component';
 import { createDate } from '../_internal/utils/date.utils';
 import { ArdFormValueControl } from '../_internal/utils/signal-forms';
+import { DateConstraints } from '../_internal/validation/validation-errors';
 import { ComponentColor } from '../types/colors.types';
 import { ArdCalendarDefaults } from './calendar.defaults';
 import {
@@ -181,7 +182,7 @@ export abstract class _AbstractCalendar<T, PT = T>
 
   abstract readonly endDate: Signal<Date | null>;
 
-  abstract readonly value: ModelSignal<PT | null>;
+  abstract override readonly value: ModelSignal<PT | null>;
 
   readonly yearSelect = output<number>();
   readonly monthSelect = output<number>();
@@ -199,6 +200,10 @@ export abstract class _AbstractCalendar<T, PT = T>
   private readonly _UTCAfterInit = signal<boolean>(this._DEFAULTS.UTC);
 
   readonly filter = input<ArdCalendarFilterFn | null>(this._DEFAULTS.filter);
+
+  protected _getDateConstraints(): DateConstraints {
+    return { min: this._min(), max: this._max(), filter: this.filter(), UTC: this.UTC() };
+  }
 
   protected abstract getValueForEmit(): T | null;
 

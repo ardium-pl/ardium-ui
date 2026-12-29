@@ -17,6 +17,7 @@ import {
   viewChild,
   ViewEncapsulation,
 } from '@angular/core';
+import { ValidationErrors } from '@angular/forms';
 
 import { BooleanLike, coerceBooleanProperty, coerceNumberProperty, NumberLike } from '@ardium-pl/devkit';
 import { roundToPrecision } from 'more-rounding';
@@ -24,6 +25,7 @@ import { isDefined } from 'simple-bool';
 import { _FormFieldComponentBase } from '../../_internal/form-field-component';
 import { contextToInputs } from '../../_internal/utils/context-to-inputs';
 import { ArdFormValueControl } from '../../_internal/utils/signal-forms';
+import { getMinMaxErrors } from '../../_internal/validation/validation-errors';
 import { ButtonAppearance, ButtonVariant } from '../../buttons/general-button.types';
 import { FormFieldFrameTemplateContext } from '../../form-field-frame';
 import { ARD_FORM_FIELD_CONTROL } from '../../form-field/form-field-child.token';
@@ -184,6 +186,12 @@ export class ArdiumNumberInputComponent
   readonly max = input<number | undefined, NumberLike>(this._DEFAULTS.max ?? Infinity, {
     transform: v => coerceNumberProperty(v, this._DEFAULTS.max ?? Infinity),
   });
+
+  //! validation
+  protected override _getValidationErrors(value: any): ValidationErrors | null {
+    if (typeof value !== 'number') return null;
+    return getMinMaxErrors([value], this.min(), this.max());
+  }
 
   readonly minMaxBehavior = input<ArdNumberInputMinMaxBehavior>(this._DEFAULTS.minMaxBehavior);
 

@@ -39,6 +39,7 @@
   .ard-calendar {
     @include CM.typeColors();
     min-width: calc(var(--ard-calendar-grid-size) * 7 + var(--ard-calendar-grid-gap) * 6);
+    max-width: max-content;
     user-select: none;
     padding: var(--ard-calendar-padding, 0 0.375rem 0.375rem 0.375rem);
     box-sizing: content-box;

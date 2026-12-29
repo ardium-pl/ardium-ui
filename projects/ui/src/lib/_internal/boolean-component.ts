@@ -1,4 +1,5 @@
-import { computed, Directive, HostBinding, input, model, output } from '@angular/core';
+import { computed, Directive, HostAttributeToken, HostBinding, inject, input, model, output } from '@angular/core';
+import { AbstractControl, RequiredValidator, ValidationErrors, Validators } from '@angular/forms';
 import { BooleanLike, coerceBooleanProperty } from '@ardium-pl/devkit';
 import { _NgModelComponentBase, _ngModelComponentDefaults, _NgModelComponentDefaults } from './ngmodel-component';
 import { ArdFormValueControl } from './utils/signal-forms';
@@ -61,6 +62,26 @@ export abstract class _BooleanComponentBase
    * The "selected" state, accounting for the `reverseSelected` input.
    */
   readonly valueAccountingForReverse = computed<boolean>(() => (this.reverseSelected() ? !this.value() : this.value()));
+
+  //! validation
+  private readonly _requiredValidator = inject(RequiredValidator, { self: true, optional: true });
+  // in some Angular versions, the form directives overwrite the static attribute with `false` during the first render
+  private readonly _hasRequiredAttribute = coerceBooleanProperty(inject(new HostAttributeToken('required'), { optional: true }));
+
+  /**
+   * Returns an error if the `[required]` attribute is set and the component is not selected.
+   */
+  protected _getRequiredTrueErrors(value: boolean | null, control: AbstractControl): ValidationErrors | null {
+    // Angular sets the `[required]` input also when the control uses `Validators.required`, which accepts `false`.
+    // Only the attribute set in the template should require the component to be selected.
+    const isRequired =
+      this._hasRequiredAttribute ||
+      (this._requiredValidator
+        ? coerceBooleanProperty(this._requiredValidator.required)
+        : this.required() && !control.hasValidator(Validators.required));
+    const isSelected = this.reverseSelected() ? !value : !!value;
+    return isRequired && !isSelected ? { required: true } : null;
+  }
 
   /**
    * Toggles the selected state. Emits all appropriate events.

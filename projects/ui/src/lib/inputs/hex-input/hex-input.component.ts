@@ -17,10 +17,12 @@ import {
   ViewEncapsulation,
 } from '@angular/core';
 
+import { ValidationErrors } from '@angular/forms';
 import { BooleanLike, coerceBooleanProperty, coerceNumberProperty } from '@ardium-pl/devkit';
 import { _FormFieldComponentBase } from '../../_internal/form-field-component';
 import { contextToInputs } from '../../_internal/utils/context-to-inputs';
 import { ArdFormValueControl } from '../../_internal/utils/signal-forms';
+import { getMaxLengthErrors, mergeErrors } from '../../_internal/validation/validation-errors';
 import { ARD_FORM_FIELD_CONTROL } from '../../form-field/form-field-child.token';
 import { ArdPlaceholderContext } from '../../types/templates.types';
 import { FormElementAppearance, FormElementVariant } from '../../types/theming.types';
@@ -128,6 +130,15 @@ export class ArdiumHexInputComponent
 
   //! value two-way binding
   readonly value = model<string | null>(null);
+
+  //! validation
+  protected override _getValidationErrors(value: any): ValidationErrors | null {
+    if (typeof value !== 'string' || !value) return null;
+    return mergeErrors(
+      /^[0-9a-f]*$/i.test(value) ? null : { hex: { actualValue: value } },
+      getMaxLengthErrors(value, this.maxDigits())
+    );
+  }
 
   //! event emitters
   readonly clearEvent = output<void>({ alias: 'clear' });

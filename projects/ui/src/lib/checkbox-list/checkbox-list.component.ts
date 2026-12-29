@@ -13,11 +13,13 @@ import {
   ViewEncapsulation,
 } from '@angular/core';
 
+import { ValidationErrors } from '@angular/forms';
 import { BooleanLike, coerceBooleanProperty, coerceNumberProperty, NumberLike } from '@ardium-pl/devkit';
 import { SimpleItemStorage, SimpleItemStorageHost } from '../_internal/item-storages/simple-item-storage';
 import { _NgModelComponentBase } from '../_internal/ngmodel-component';
 import { contextToInputs } from '../_internal/utils/context-to-inputs';
 import { ArdFormValueControl } from '../_internal/utils/signal-forms';
+import { getMaxLengthErrors } from '../_internal/validation/validation-errors';
 import { ComponentColor } from '../types/colors.types';
 import { ArdOptionSimple, CompareWithFn, OptionContext } from '../types/item-storage.types';
 import { Nullable } from '../types/utility.types';
@@ -108,6 +110,11 @@ export class ArdiumCheckboxListComponent
 
   //! value
   readonly value = model<any[]>([]);
+
+  //! validation
+  protected override _getValidationErrors(value: any): ValidationErrors | null {
+    return getMaxLengthErrors(value, this.maxLength());
+  }
 
   onItemHighlight(v: ArdOptionSimple): void {
     if (this.disabled() || this.readonly()) return;

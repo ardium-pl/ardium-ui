@@ -20,12 +20,14 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
+import { ValidationErrors } from '@angular/forms';
 
 import { BooleanLike, NumberLike, coerceArrayProperty, coerceBooleanProperty, coerceNumberProperty } from '@ardium-pl/devkit';
 import { roundToMultiple, roundToPrecision } from 'more-rounding';
 import { isDefined } from 'simple-bool';
 import { _NgModelComponentBase, _NgModelComponentDefaults, _ngModelComponentDefaults } from '../_internal/ngmodel-component';
 import { ArdFormValueControl } from '../_internal/utils/signal-forms';
+import { getMinMaxErrors, getStepErrors, mergeErrors } from '../_internal/validation/validation-errors';
 import { SimpleComponentColor } from '../types/colors.types';
 import { ArdRangeSelectionBehavior } from './range-slider/range-slider.types';
 import { ArdSliderTooltip, ArdSliderTooltipDirective } from './slider.directive';
@@ -232,7 +234,7 @@ export abstract class _AbstractSlider<T>
   //! value input & output
   //! abstract here
   abstract readonly unnormalizedValue: WritableSignal<T>;
-  abstract readonly value: ModelSignal<T>;
+  abstract override readonly value: ModelSignal<T>;
 
   protected abstract _setValue(v: T): void; //* abstact
 
@@ -257,6 +259,21 @@ export abstract class _AbstractSlider<T>
     this._offset(+1, forceShift || event.shiftKey);
   }
 
+  //! validation
+  protected _getSliderErrors(values: number[]): ValidationErrors | null {
+    // rounding prevents floating point arithmetic errors
+    values = values.map(v => roundToPrecision(v, 9));
+    return mergeErrors(
+      getMinMaxErrors(values, this.min(), this.max()),
+      getStepErrors(
+        // values equal to max are always reachable, even if the range is not divisible by the step
+        values.filter(v => v !== this.max()),
+        this.step(),
+        this.min()
+      )
+    );
+  }
+
   //! helper methods
   protected _clampValue(v: number): number {
     //clamp between min and max
@@ -264,9 +281,13 @@ export abstract class _AbstractSlider<T>
     v = Math.max(v, this.min()!);
     //round to the nearest step
     v -= this.min()!;
-    v = roundToMultiple(v, this.step());
+    v = this._roundDownToMax(roundToMultiple(v, this.step()), this.step(), this.max()! - this.min()!);
     v += this.min()!;
     return v;
+  }
+  /** Rounding to the nearest step can exceed the maximum if the range is not divisible by the step. */
+  private _roundDownToMax(v: number, step: number, max: number): number {
+    return v > max + step * 1e-6 ? v - step : v;
   }
   protected _valueToPercent(v: number): number {
     const minMaxDifference = Math.abs(this.min()! - this.max()!);
@@ -362,7 +383,7 @@ export abstract class _AbstractSlider<T>
     percent = Math.min(percent, 1);
     percent = Math.max(percent, 0);
     //round to the nearest step
-    percent = roundToMultiple(percent, this._stepSizeComputed());
+    percent = this._roundDownToMax(roundToMultiple(percent, this._stepSizeComputed()), this._stepSizeComputed(), 1);
     return percent;
   }
   protected _getPercentValueFromEvent(event: MouseEvent | TouchEvent): number {

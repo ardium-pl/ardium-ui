@@ -1,5 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, effect, Inject, model, untracked, ViewEncapsulation } from '@angular/core';
-import { isDefined } from 'simple-bool';
+import { ValidationErrors } from '@angular/forms';
+import { isDate, isDefined } from 'simple-bool';
+import { getDateErrors } from '../_internal/validation/validation-errors';
 import { ARD_FORM_FIELD_CONTROL } from '../form-field/form-field-child.token';
 import { _AbstractCalendar } from './abstract-calendar';
 import { ARD_CALENDAR_DEFAULTS, ArdCalendarDefaults } from './calendar.defaults';
@@ -62,6 +64,11 @@ export class ArdiumCalendarComponent extends _AbstractCalendar<Date> {
   readonly value = model<Date | null>(null);
 
   readonly endDate = computed<null>(() => null);
+
+  //! validation
+  protected override _getValidationErrors(value: any): ValidationErrors | null {
+    return isDate(value) ? getDateErrors([value], this._getDateConstraints()) : null;
+  }
 
   protected getValueForEmit(): Date | null {
     return this.value();

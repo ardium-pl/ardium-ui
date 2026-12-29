@@ -16,7 +16,7 @@
     // --ard-icon-button-overlay-active-opacity: ;
     // --ard-icon-button-overlay-focus-visible-opacity: ;
     // --ard-icon-button-overlay-disabled-opacity: ;
-    // --ard-icon-button-disabled-opacity: ;
+    --ard-icon-button-disabled-opacity: 0;
     // --ard-icon-button-disabled-cursor: ;
   }
 
@@ -72,7 +72,7 @@
     > .ard-icon-button {
       @include shared.button-disabled(
         var(--ard-icon-button-disabled-opacity, var(--ard-button-disabled-opacity, 0.6)),
-        var(--ard-icon-button-overlay-disabled-opacity, var(--ard-button-overlay-disabled-opacity, 0.2))
+        var(--ard-icon-button-overlay-disabled-opacity, 0)
       );
 
       .ard-focus-overlay {

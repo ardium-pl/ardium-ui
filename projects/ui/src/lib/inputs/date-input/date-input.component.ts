@@ -15,9 +15,11 @@ import {
   viewChild,
   ViewEncapsulation,
 } from '@angular/core';
+import { ValidationErrors } from '@angular/forms';
 import { BooleanLike, coerceBooleanProperty } from '@ardium-pl/devkit';
 import { isNull } from 'simple-bool';
 import { getUTCDate } from '../../_internal/utils/date.utils';
+import { getDateErrors } from '../../_internal/validation/validation-errors';
 import { ARD_FORM_FIELD_CONTROL } from '../../form-field/form-field-child.token';
 import { _AbstractDateInput } from './abstract-date-input';
 import { ARD_DATE_INPUT_DEFAULTS, ArdDateInputDefaults } from './date-input.defaults';
@@ -34,6 +36,10 @@ import {
   ArdDateInputYearTemplateDirective,
 } from './date-input.directives';
 import { ArdDateInputDeserializeFn, ArdDateInputMinMaxStrategy, ArdDateInputSerializeFn } from './date-input.types';
+
+function isValidDate(value: unknown): value is Date {
+  return value instanceof Date && !isNaN(value.valueOf());
+}
 
 @Component({
   standalone: false,
@@ -60,6 +66,7 @@ export class ArdiumDateInputComponent extends _AbstractDateInput<Date> implement
 
     effect(() => {
       const value = this.partialValue();
+      if (value) this._invalidText.set(null);
       const serializer = this.serializeFn();
       this._serializeValueIntoDateInput(value, serializer);
     });
@@ -91,6 +98,24 @@ export class ArdiumDateInputComponent extends _AbstractDateInput<Date> implement
     if (a === b) return true;
     if (a === null || b === null) return false;
     return a.getTime() === b.getTime();
+  }
+
+  //! validation
+  /** The last text typed in by the user, if it could not be converted into a date. */
+  private readonly _invalidText = signal<string | null>(null);
+
+  protected override _onControlReset(): void {
+    this._invalidText.set(null);
+    this._serializeValueIntoDateInput(this.partialValue(), this.serializeFn());
+  }
+  protected override _getParseErrors(): ValidationErrors | null {
+    const invalidText = this._invalidText();
+    return invalidText !== null && isNull(this.value()) ? { invalidDate: { actualText: invalidText } } : null;
+  }
+  protected override _getValidationErrors(value: any): ValidationErrors | null {
+    const parseErrors = this._getParseErrors();
+    if (parseErrors && this._isShowingValue(value)) return parseErrors;
+    return isValidDate(value) ? getDateErrors([value], this._getDateConstraints()) : null;
   }
 
   //! date input event handlers
@@ -138,6 +163,10 @@ export class ArdiumDateInputComponent extends _AbstractDateInput<Date> implement
   }
   private _processDateInputText(value: string): void {
     let date = this.deserializeFn()(value, this.partialValue());
+    if (date && !isValidDate(date)) date = null;
+
+    this._invalidText.set(!date && value.trim() ? value : null);
+    this._revalidate();
 
     if (this.minMaxStrategy() === ArdDateInputMinMaxStrategy.Adjust && date) {
       const min = this._min();

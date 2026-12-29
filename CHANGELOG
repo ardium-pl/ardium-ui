@@ -1,12 +1,44 @@
-## v5.0.2
+## v5.0.4
+
+- `[filter]` input wasn't being passed down to the calendar popup in all date inputs
+- `(change)` event was not marked as deprecated in `ArdiumRadioComponent`
+- Select's `maxLength` was still named `maxSelectedItems` in `ArdSelectDefaults` interface
+- Select wasn't printing a warning when the value could not be found in the options
+- Select wasn't removing selected values that were no longer available in the options after options changed
+- `[compact]` was not working in Checkbox List
+- `<ard-calendar>` was stretching horizontally too much when given lots of space
+- `<ard-checkbox-list>`'s `[compact]` style was applied incorrectly to the label causing it to have no effect
+- `<ard-kbd>` and `<ard-kbd-shortcut>` had an empty CSS variable causing the border to be black
+- `<ard-icon-button>`'s overlay was inheriting disabled state opacity from the button. Now it is fully standalone and default to 0%.
+- `[accept]` in `<ard-file-input>` and `<ard-file-drop-area>` was rejecting all files when given MIME types, such as `image/*`
+- Slider and Range Slider could go above `[max]` if the range was not divisible by `[step]`
+
+### Form validation
+
+Components now validate their own value when used with Reactive Forms or `ngModel`. **Forms which used to be valid might now be invalid**, if they contain values not allowed by the settings of the component.
+
+In Signal Forms, rules based on the value should be defined in the form schema. Components only report errors which cannot be deduced from the value: `invalidDate`, `dateRangeIncomplete` (date range inputs), `incompleteCode` (with `[outputOnFinish]`), and errors about files rejected during the last selection (`fileMaxSize`, `fileType`, `maxlength`).
+
+| Components | Error keys |
+| --- | --- |
+| Number Input | `min`, `max` |
+| Input, Autocomplete Input | `maxlength` |
+| Hex Input | `hex`, `maxlength` |
+| Digit Input | `incompleteCode`, `invalidCharacters` |
+| Date Input | `invalidDate` (typed text is not a date), `min`, `max`, `dateNotAllowed` (blocked by `[filter]`) |
+| Date Range Input, Multipage Date Range Input, Range Calendar | `min`, `max`, `dateNotAllowed`, `dateRangeIncomplete`, `dateRangeOrder` |
+| Calendar | `min`, `max`, `dateNotAllowed` |
+| File Input, File Drop Area | `fileMaxSize`, `fileType`, `maxlength` (too many files) |
+| Checkbox, Slide Toggle | `required` (must be selected if the `required` attribute is set) |
+| Select, Segment, Checkbox List | `maxlength` (too many selected options) |
+| Slider | `min`, `max`, `step` |
+| Range Slider | `min`, `max`, `step`, `minimumDistance` |
+| Rating Input | `min`, `max`, `step` |
+
+## v5.0.3
 
 - **Critical fix** Components did not function with Angular's Signal Forms interfaces.
 - Date Range Input was creating an infinite loop of value updates when used with Reactive Forms or Signal Forms.
-
-## v5.0.1
-
-### Bug fixes
-
 - Number Input did not allow changing the first number of a float, such as changing "5.6" -> "4.6". Every value starting with the decimal point got immediately prepended with a zero, such as ".6" -> "0.6".
 
 ## v5.0.0
