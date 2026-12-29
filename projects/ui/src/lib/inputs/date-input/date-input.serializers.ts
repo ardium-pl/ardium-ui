@@ -25,49 +25,51 @@ export const DEFAULT_DATE_RANGE_INPUT_SERIALIZE_FN: ArdDateInputSerializeFn<Part
   return '';
 };
 
-export const DEFAULT_DATE_INPUT_DESERIALIZE_FN: ArdDateInputDeserializeFn<Date> = (
-  value: string,
-  prevValue: Date | null
-): Date | null => {
-  const trimmed = value.trim();
+/** Returns `null` if the given day does not exist, instead of moving to another date like the `Date` constructor does. */
+function createExistingDate(year: number, month: number, day: number): Date | null {
+  const date = new Date(year, month - 1, day);
+  return date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day ? date : null;
+}
 
-  // case: ISO string
-  if (!trimmed.includes('/') && !isNaN(Date.parse(trimmed))) {
-    const isoDate = new Date(trimmed);
-    isoDate.setHours(0, 0, 0, 0);
-    return isoDate;
-  }
+/**
+ * Accepts the following formats, where the separator can be `/`, `.` or `-`:
+ * - day/month/year, e.g. `31/12/2025`
+ * - year/month/day, e.g. `2025-12-31`, also followed by the time part of an ISO string
+ * - day/month, using the current year
+ * - year, using January 1st
+ *
+ * Years must have 4 digits. Returns `null` for any other text and for dates that do not exist, e.g. `31/02/2025`.
+ */
+export const DEFAULT_DATE_INPUT_DESERIALIZE_FN: ArdDateInputDeserializeFn<Date> = (value: string): Date | null => {
+  const text = value.trim();
 
-  const parts = trimmed.split('/');
-  const currentYear = new Date().getFullYear();
-
-  if (parts.length === 1) {
-    // case: only year provided
-    const year = parseInt(parts[0], 10);
-    if (isNaN(year)) return null;
-    const date = new Date(year, 0, 1); // Jan 1st
+  // case: ISO string with time
+  if (/^\d{4}-\d{2}-\d{2}T/.test(text)) {
+    const [year, month, day] = text.substring(0, 10).split('-').map(Number);
+    const date = new Date(text);
+    if (isNaN(date.getTime()) || !createExistingDate(year, month, day)) return null;
+    date.setHours(0, 0, 0, 0);
     return date;
   }
 
-  if (parts.length === 2) {
-    // case: day/month, use current year
-    const day = parseInt(parts[0], 10);
-    const month = parseInt(parts[1], 10) - 1;
-    if (isNaN(day) || isNaN(month)) return null;
-    const date = new Date(currentYear, month, day);
-    return isNaN(date.getTime()) ? null : date;
+  // case: only year provided
+  if (/^\d{4}$/.test(text)) {
+    return createExistingDate(Number(text), 1, 1);
   }
 
-  if (parts.length === 3) {
-    // case: full date
-    const day = parseInt(parts[0], 10);
-    const month = parseInt(parts[1], 10) - 1;
-    const year = parseInt(parts[2], 10);
-    if (isNaN(day) || isNaN(month) || isNaN(year)) return null;
-    const date = new Date(year, month, day);
-    return isNaN(date.getTime()) ? null : date;
+  // `\2` makes sure that both separators are the same
+  const dayFirst = text.match(/^(\d{1,2})\s*([/.-])\s*(\d{1,2})(?:\s*\2\s*(\d{4}))?$/);
+  if (dayFirst) {
+    const [, day, , month, year] = dayFirst;
+    return createExistingDate(year ? Number(year) : new Date().getFullYear(), Number(month), Number(day));
+  }
+
+  const yearFirst = text.match(/^(\d{4})\s*([/.-])\s*(\d{1,2})\s*\2\s*(\d{1,2})$/);
+  if (yearFirst) {
+    const [, year, , month, day] = yearFirst;
+    return createExistingDate(Number(year), Number(month), Number(day));
   }
 
   // invalid format
-  return prevValue;
+  return null;
 };

@@ -7,7 +7,7 @@ describe('IconPipe', () => {
   });
   it('should not throw', () => {
     const pipe = new ArdiumIconPipe();
-    expect(pipe.transform('home')).not.toThrow();
+    expect(() => pipe.transform('home')).not.toThrow();
   });
   it('should return the correct values', () => {
     const pipe = new ArdiumIconPipe();

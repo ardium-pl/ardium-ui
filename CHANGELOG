@@ -1,4 +1,4 @@
-## v5.0.4
+## v5.1.0
 
 - `[filter]` input wasn't being passed down to the calendar popup in all date inputs
 - `(change)` event was not marked as deprecated in `ArdiumRadioComponent`
@@ -12,6 +12,7 @@
 - `<ard-icon-button>`'s overlay was inheriting disabled state opacity from the button. Now it is fully standalone and default to 0%.
 - `[accept]` in `<ard-file-input>` and `<ard-file-drop-area>` was rejecting all files when given MIME types, such as `image/*`
 - Slider and Range Slider could go above `[max]` if the range was not divisible by `[step]`
+- Date Input's default `[deserializeFn]` was turning invalid text into unrelated dates, such as `31.02.2025` into 1 January 1931. It now accepts only `day/month/year`, `year/month/day`, `day/month` and `year`, with `/`, `.` or `-` as the separator and 4-digit years. Any other text and dates that do not exist are treated as invalid
 
 ### Form validation
 
