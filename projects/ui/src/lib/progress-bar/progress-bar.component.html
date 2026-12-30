@@ -1,6 +1,10 @@
 <div
   class="ard-progress-bar"
   role="progressbar"
+  aria-valuemin="0"
+  aria-valuemax="100"
+  [attr.aria-valuenow]="ariaValueNow()"
+  [attr.aria-label]="ariaLabel() || null"
   [style]="cssVariables()"
   [ngClass]="ngClasses()"
 >

@@ -28,6 +28,8 @@ export class ArdiumProgressBarComponent {
     transform: v => coerceNumberProperty(v, this._DEFAULTS.bufferValue),
   });
 
+  readonly ariaLabel = input<string>('');
+
   //! appearance
   readonly color = input<SimpleComponentColor>(this._DEFAULTS.color);
   readonly variant = input<ProgressBarVariant>(this._DEFAULTS.variant);
@@ -55,6 +57,13 @@ export class ArdiumProgressBarComponent {
       }
     });
   }
+
+  //! accessibility
+  /** The value is not defined if the progress is not known. */
+  readonly ariaValueNow = computed<number | null>(() => {
+    if (this.mode() === ProgressBarMode.Indeterminate || this.mode() === ProgressBarMode.Query) return null;
+    return Math.min(Math.max(this.value(), 0), 100);
+  });
 
   //! bar styling
   readonly cssVariables = computed<string>(() => {

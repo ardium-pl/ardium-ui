@@ -31,6 +31,11 @@ export class ArdiumProgressCircleComponent {
 
   readonly percentValue = computed<number>(() => (this.value() / this.max()) * 100);
 
+  //! accessibility
+  readonly ariaLabel = input<string>('');
+
+  readonly ariaValueNow = computed<number>(() => Math.min(Math.max(this.value(), 0), this.max()));
+
   //! appearance
   readonly appearance = input<ProgressCircleAppearance>(this._DEFAULTS.appearance);
   readonly color = input<SimpleComponentColor>(this._DEFAULTS.color);

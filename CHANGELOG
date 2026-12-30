@@ -1,3 +1,9 @@
+## v5.2.0
+
+- Progress Bar's and Progress Circle's values were not available to screen readers
+- Added `[ariaLabel]` to Progress Bar and Progress Circle
+- The dots in Progress Bar's `buffer` mode were jumping when `--ard-progress-bar-height` was changed, and `--ard-progress-bar-buffer-animation-distance` was not changing the distance. By default, it now depends on the height of the bar
+
 ## v5.1.2
 
 - Segment could not be operated with the keyboard, because its options were never highlighted

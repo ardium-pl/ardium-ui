@@ -15,7 +15,7 @@
     --ard-progress-bar-buffer-opacity: 100%;
     --ard-progress-bar-transition-duration: 0.1s;
     --ard-progress-bar-indeterminate-animation-duration: 2.1s;
-    --ard-progress-bar-buffer-animation-distance: 0.5rem;
+    // --ard-progress-bar-buffer-animation-distance: ;
     --ard-progress-bar-buffer-animation-duration: 0.4s;
     --ard-progress-bar-currentColor-background-opacity: 22.5%;
     --ard-progress-bar-currentColor-overlay-buffer-opacity: 30%;
@@ -107,7 +107,12 @@
         &::after {
           content: '';
           position: absolute;
-          right: calc(var(--ard-progress-bar-buffer-animation-distance, 0.5rem) * -1);
+          // needs to be equal to the distance between dots, otherwise they jump when the animation repeats
+          --ard-_progress-bar-buffer-animation-distance: var(
+            --ard-progress-bar-buffer-animation-distance,
+            calc(var(--ard-progress-bar-height, 0.25rem) * 2)
+          );
+          right: calc(var(--ard-_progress-bar-buffer-animation-distance) * -1);
           top: 0;
           bottom: 0;
           width: 9999px;
@@ -176,6 +181,6 @@
     transform: translateX(0);
   }
   100% {
-    transform: translateX(-0.5rem);
+    transform: translateX(calc(var(--ard-_progress-bar-buffer-animation-distance) * -1));
   }
 }
