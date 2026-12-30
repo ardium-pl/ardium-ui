@@ -1,7 +1,8 @@
 <span
   class="ard-icon material-symbols-outlined"
-  [attr.aria-hidden]="ariaLabel() !== undefined"
-  [attr.aria-label]="ariaLabel()"
+  [attr.role]="ariaLabel() ? 'img' : null"
+  [attr.aria-hidden]="ariaLabel() ? null : true"
+  [attr.aria-label]="ariaLabel() || null"
   [style]="fontVariationSettings()"
 >
   {{ icon() ?? contentWrapperEl.innerText | icon }}

@@ -145,6 +145,16 @@ export class ArdiumCheckboxListComponent
     }
     this.selectItem(v);
   }
+  onItemClick(v: ArdOptionSimple, event: MouseEvent): void {
+    if (v.disabled) return;
+    // clicking a label also clicks its checkbox, so the item would be toggled twice
+    if ((event.target as Element).closest('label')) return;
+    this.toggleItem(v);
+  }
+  /** The checkbox changes its own state when clicked, so it needs to be blocked whenever the item cannot be toggled. */
+  isCheckboxReadonly(v: ArdOptionSimple): boolean {
+    return this.readonly() || this.disabled() || (!v.selected && this._itemStorage.isItemLimitReached());
+  }
   onCheckboxClick(event: MouseEvent): void {
     if (event.target !== event.currentTarget) {
       event.stopPropagation();

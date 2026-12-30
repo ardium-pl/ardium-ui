@@ -128,28 +128,15 @@ export abstract class _SelectableListComponentBase
   get _touchedHostAttribute(): boolean {
     return this.touched();
   }
-  protected _onTouched(): void {
-    if (this.touched()) return;
-    this._emitTouched();
-  }
 
   //! focus & blur handlers
-  private readonly lastBlurTimestamp = signal<Nullable<number>>(undefined);
   override onFocus(event: FocusEvent): void {
     if (this.disabled() || this.readonly()) return;
     super.onFocus(event);
-
-    const lbt = this.lastBlurTimestamp();
-    if (this.touched() || !lbt || lbt + 1 < Date.now()) return;
-    this.lastBlurTimestamp.set(null);
-
-    this._onTouched();
   }
   override onBlur(event: FocusEvent): void {
     if (this.disabled() || this.readonly()) return;
     super.onBlur(event);
-
-    if (!this.touched()) this.lastBlurTimestamp.set(Date.now());
   }
 
   //! getters
@@ -236,6 +223,11 @@ export abstract class _SelectableListComponentBase
   }
 
   //! click handlers
+  onItemMouseDown(event: MouseEvent): void {
+    // by default, the browser would focus the clicked option instead of the component
+    event.preventDefault();
+    if (!this.isFocused()) this.focus();
+  }
   onItemClick(option: ArdOptionSimple, event: MouseEvent): void {
     if (this.disabled() || this.readonly()) return;
     event.stopPropagation();
@@ -274,10 +266,10 @@ export abstract class _SelectableListComponentBase
         return;
       }
       case 'KeyA': {
-        if (event.ctrlKey) {
-          this._highlightAll();
-          return;
+        if (event.ctrlKey && this.multiselectable()) {
+          this._highlightAll(event);
         }
+        return;
       }
     }
   }
@@ -326,7 +318,12 @@ export abstract class _SelectableListComponentBase
 
     this.itemStorage.highlightLastItem();
   }
-  private _highlightAll(): void {
+  private _highlightAll(event: KeyboardEvent): void {
+    if (!this.isFocused()) return;
+
+    event.preventDefault();
+    this.isMouseBeingUsed.set(false);
+
     this.itemStorage.highlightAllItems();
   }
 }

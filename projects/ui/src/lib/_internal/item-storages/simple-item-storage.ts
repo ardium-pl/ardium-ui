@@ -1,4 +1,4 @@
-import { Signal, WritableSignal, computed, signal } from '@angular/core';
+import { Signal, WritableSignal, computed } from '@angular/core';
 import { arraySignal } from '@ardium-pl/devkit';
 import { resolvePath } from 'resolve-object-path';
 import { evaluate, isArray, isDefined, isObject, isPrimitive } from 'simple-bool';
@@ -51,7 +51,8 @@ export class SimpleItemStorage {
   private readonly _highlightedItems = arraySignal<ArdOptionSimple>([]);
 
   validateAllSelectedItemsExist(): void {
-    if (!this._areItemsInitialized()) return;
+    // an empty list usually means that the options are still being loaded, so the value needs to be kept
+    if (this._options().length === 0) return;
 
     const validValues: any[] = [];
     for (const item of this._valueAsArray()) {
@@ -76,7 +77,7 @@ export class SimpleItemStorage {
     this._options().map(item => ({
       ...item,
       selected: this._valueAsArray().some(v => this.itemHasValueOf(item, v)),
-      highlighted: this._highlightedItems().some(v => this.itemHasValueOf(item, v)),
+      highlighted: !item.disabled && this._highlightedItems().some(v => v.index === item.index),
     }))
   );
   /**
@@ -111,9 +112,7 @@ export class SimpleItemStorage {
   );
 
   readonly itemsLeftUntilLimit = computed(() =>
-    this._ardParentComp.multiselectable() && isDefined(this._ardParentComp.maxLength())
-      ? this._ardParentComp.maxLength()! - this._valueAsArray().length
-      : 1
+    this._ardParentComp.multiselectable() ? (this._ardParentComp.maxLength() ?? Infinity) - this._valueAsArray().length : 1
   );
   /**
    * Returns true if the parent component defines the limit of concurrently selectable items and the amount of currently selected items matches that limit. Otherwise returns false.
@@ -122,14 +121,12 @@ export class SimpleItemStorage {
    */
   readonly isItemLimitReached = computed(() => this.itemsLeftUntilLimit() <= 0);
 
-  private readonly _areItemsInitialized = signal<boolean>(false);
   /**
    * Sets the component's items. Takes into account the values defined by the parent component for `valueFrom`, `labelFrom`, and `disabledFrom`.
    * @param items An array of items to be set as the component's items.
    * @returns true if at least one of the items is of primitive type, otherwise false.
    */
   setItems(items: unknown[]): void {
-    this._areItemsInitialized.set(true);
     let areItemsPrimitive = false;
     if (items.some(isPrimitive)) {
       items = items.map(this._primitiveItemsMapFn);
@@ -278,52 +275,43 @@ export class SimpleItemStorage {
       return [[], [], this._itemsToValue(items)];
     }
 
+    const itemsToSelect = items.filter(item => !item.selected);
     const itemsLeftUntilLimit = this.itemsLeftUntilLimit();
-    let itemsSelectedCount = 0;
-    const itemsToAdd = new Set<any>();
-    const itemsSelected: any[] = [];
 
-    for (const item of items) {
-      if (item.selected) continue;
-      itemsSelectedCount++;
-      if (itemsSelectedCount > itemsLeftUntilLimit) {
-        break;
-      }
-      itemsSelected.push(item.value);
-      itemsToAdd.add(item.value);
+    const itemsSelected = this._itemsToValue(itemsToSelect.slice(0, itemsLeftUntilLimit));
+    const itemsFailedToSelect = this._itemsToValue(itemsToSelect.slice(itemsLeftUntilLimit));
+
+    if (itemsSelected.length === 0) {
+      return [[], [], itemsFailedToSelect];
     }
-    const itemsFailedToSelect = items.slice(itemsSelectedCount);
 
     const itemsUnselected = this._ardParentComp.multiselectable() ? [] : this._valueAsArray();
+    this._addItemsToValue([...new Set(itemsSelected)]);
 
-    if (itemsSelected.length > 0) {
-      this._addItemsToValue([...itemsToAdd]);
-    }
-    return [itemsSelected, itemsUnselected, this._itemsToValue(itemsFailedToSelect)];
+    return [itemsSelected, itemsUnselected, itemsFailedToSelect];
   }
   /**
+   * Unselects one or multiple items.
    *
+   * If the parent component requires a value and no other items would be left selected, the first selected item is kept.
    * @param items A rest operator array of item objects to be unselected.
    * @returns An array of items unselected, mapped to only their values.
    */
   unselectItem(...items: ArdOptionSimple[]): any[] {
-    const shouldKeepFirstSelected = this._ardParentComp.isValueRequired();
-
+    const newValue: any[] = [];
     const unselectedItems: any[] = [];
 
-    let wasFirstItemKept = false;
-    const newValue = this._valueAsArray().filter(item => {
-      if (items.some(i => this.itemHasValueOf(i, item))) {
-        if (shouldKeepFirstSelected && !wasFirstItemKept) {
-          wasFirstItemKept = true;
-          return true;
-        }
-        unselectedItems.push(item);
-        return false;
-      }
-      return true;
-    });
-    this._setValue(newValue);
+    for (const value of this._valueAsArray()) {
+      const shouldUnselect = items.some(item => this.itemHasValueOf(item, value));
+      (shouldUnselect ? unselectedItems : newValue).push(value);
+    }
+
+    if (this._ardParentComp.isValueRequired() && newValue.length === 0 && unselectedItems.length > 0) {
+      newValue.push(unselectedItems.shift());
+    }
+    if (unselectedItems.length > 0) {
+      this._setValue(newValue);
+    }
 
     return unselectedItems;
   }
@@ -363,9 +351,7 @@ export class SimpleItemStorage {
    * @param items A rest operator array of items to be unhighlighted.
    */
   unhighlightItem(...items: ArdOptionSimple[]): void {
-    for (const item of items) {
-      this._highlightedItems.filter(v => this.itemHasValueOf(item, v.value));
-    }
+    this._highlightedItems.filter(v => !items.some(item => item.index === v.index));
   }
   /**
    * Highlights the first item out of all items.
@@ -407,17 +393,20 @@ export class SimpleItemStorage {
     if (!this.isAnyItemHighlighted()) {
       return this.highlightFirstItem();
     }
-    const currentItem = this.highlightedItems().last();
     const highlightableItems = this._highlightableItems();
-    const currentIndexInItems = highlightableItems.findIndex(item => item.index === currentItem.index);
+    if (highlightableItems.length === 0) return null;
 
-    let nextItemIndex = currentIndexInItems + offset;
-    if (nextItemIndex >= highlightableItems.length) {
-      nextItemIndex -= highlightableItems.length;
+    // the most recently highlighted item, which is not always the last one in the order of options
+    const currentItem = this._highlightedItems().last();
+    let currentIndexInItems = highlightableItems.findIndex(item => item.index === currentItem.index);
+    if (currentIndexInItems === -1) {
+      // the current item can no longer be highlighted, so start from its position in the list
+      const itemsBefore = highlightableItems.filter(item => item.index < currentItem.index).length;
+      currentIndexInItems = offset > 0 ? itemsBefore - 1 : itemsBefore;
     }
-    if (nextItemIndex < 0) {
-      nextItemIndex += highlightableItems.length;
-    }
+
+    const itemCount = highlightableItems.length;
+    const nextItemIndex = (((currentIndexInItems + offset) % itemCount) + itemCount) % itemCount;
     const itemToHighlight = highlightableItems[nextItemIndex];
 
     if (hasShift && this._ardParentComp.multiselectable()) {

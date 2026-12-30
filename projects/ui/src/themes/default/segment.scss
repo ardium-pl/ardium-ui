@@ -306,13 +306,22 @@
       }
     }
     &.ard-variant-pill {
-      // TODO fix pill styling
       border-radius: calc(var(--ard-segment-rounded-border-radius, 0.5rem) * 2);
 
       .ard-segment-row {
         .ard-segment-option {
           border-radius: var(--ard-_variant-border-radius);
         }
+      }
+    }
+    // these appearances have no padding, so the options need the same corners as the container, which would cut them off
+    &.ard-appearance-outlined,
+    &.ard-appearance-outlined-strong {
+      &.ard-variant-rounded .ard-segment-row .ard-segment-option {
+        border-radius: var(--ard-_variant-border-radius);
+      }
+      &.ard-variant-pill .ard-segment-row .ard-segment-option {
+        border-radius: calc(var(--ard-segment-rounded-border-radius, 0.5rem) * 2);
       }
     }
     &.ard-variant-sharp,

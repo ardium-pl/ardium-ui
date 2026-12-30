@@ -10,13 +10,13 @@
     [class.ard-item-selected]="item.selected"
     (mouseover)="onItemHighlight(item)"
     (mouseleave)="onItemBlur()"
-    (click)="toggleItem(item)"
+    (click)="onItemClick(item, $event)"
   >
     <div class="ard-focus-overlay"></div>
     <ard-checkbox
       [value]="item.selected"
       [disabled]="item.disabled"
-      [readonly]="readonly()"
+      [readonly]="isCheckboxReadonly(item)"
       [color]="color()"
       [htmlId]="htmlId() + item.index"
       [tabIndex]="tabIndex()"
@@ -24,8 +24,7 @@
       (focus)="onItemFocus(item)"
       (blur)="onBlur($event)"
       (blur)="onItemBlur()"
-      (select)="selectItem(item)"
-      (unselect)="unselectItem(item)"
+      (valueChange)="toggleItem(item)"
       (click)="onCheckboxClick($event)"
     >
       <ng-template

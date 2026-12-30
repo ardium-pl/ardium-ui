@@ -1,3 +1,20 @@
+## v5.1.2
+
+- Segment could not be operated with the keyboard, because its options were never highlighted
+- Segment's options were not highlighted when hovered. The same applies to Checkbox List
+- Extending the highlight with `Shift` + arrow keys in Segment was not working correctly in both directions
+- `Ctrl+A` in Segment was also selecting the text on the page. Now it is ignored in single-select mode
+- Clicking an option in Segment was focusing the option instead of the component, so `(focus)`, `(blur)`, and `(touch)` were not emitted
+- Segment's `[requireValue]` was blocking all options from being unselected in multi-select mode, instead of only the last one
+- Segment was removing the selected value if it was set before the options were loaded
+- Clicking a checkbox in Checkbox List was changing only the checkbox, without selecting the item
+- Checkboxes in Checkbox List could be checked when the list was disabled or `[maxLength]` was reached
+- Selecting multiple options at once in Segment without `[maxLength]` was selecting only the first one
+- Segment was printing some warnings and errors twice
+- Segment's `[itemsPerRow]` was printing a warning when bound to `Infinity`, and was always rounding up instead of to the nearest integer
+- Segment's `outlined` and `outlined-strong` appearances had the corners cut off in the `rounded` and `pill` variants
+- `<ard-icon>` was always hidden from screen readers, even with `[ariaLabel]` set
+
 ## v5.1.1
 
 - Select was removing the selected value if it was set before the options were loaded

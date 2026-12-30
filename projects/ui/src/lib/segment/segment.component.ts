@@ -4,7 +4,6 @@ import {
   Component,
   computed,
   contentChild,
-  effect,
   Inject,
   input,
   ViewEncapsulation,
@@ -46,13 +45,6 @@ export class ArdiumSegmentComponent extends _SelectableListComponentBase impleme
   protected override readonly _DEFAULTS!: ArdSegmentDefaults;
   constructor(@Inject(ARD_SEGMENT_DEFAULTS) defaults: ArdSegmentDefaults) {
     super(defaults);
-
-    effect(() => {
-      this.itemStorage.validateAllSelectedItemsExist();
-    });
-    effect(() => {
-      this.itemStorage.validateWrittenValue(this.value());
-    });
   }
 
   //! appearance
@@ -88,14 +80,14 @@ export class ArdiumSegmentComponent extends _SelectableListComponentBase impleme
       if (newValue === 0) throw new Error(`ARD-FT1040a: Cannot set <ard-segment>'s [itemsPerRow] to 0.`);
       if (newValue < 0)
         throw new Error(`ARD-FT1040b: Cannot set <ard-segment>'s [itemsPerRow] to a negative value, got "${newValue}".`);
-      if (newValue % 1 !== 0) {
+      if (newValue !== Infinity && newValue % 1 !== 0) {
         const roundedValue = Math.round(newValue) || 1; // round to nearest int, but never round to zero
         console.warn(
           new Error(
             `ARD-WA1040c: Cannot set <ard-segment>'s [itemsPerRow] to a non-interger value, got "${newValue}". The value was rounded to "${roundedValue}".`
           )
         );
-        return Math.ceil(newValue);
+        return roundedValue;
       }
       return newValue;
     },
