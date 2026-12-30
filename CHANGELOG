@@ -1,3 +1,8 @@
+## v5.2.1
+
+- Progress Circle's percentage is now limited to the range from 0% to 100%, also in the `percentValue` passed to the value template
+- Progress Circle was displaying an incorrect percentage when `[max]` was 0. Now it is 0%
+
 ## v5.2.0
 
 - Progress Bar's and Progress Circle's values were not available to screen readers

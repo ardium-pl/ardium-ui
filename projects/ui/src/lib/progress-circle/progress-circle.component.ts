@@ -29,12 +29,16 @@ export class ArdiumProgressCircleComponent {
   readonly value = input<number, NumberLike>(this._DEFAULTS.value, { transform: v => coerceNumberProperty(v, this._DEFAULTS.value) });
   readonly max = input<number, NumberLike>(this._DEFAULTS.max, { transform: v => coerceNumberProperty(v, this._DEFAULTS.max) });
 
-  readonly percentValue = computed<number>(() => (this.value() / this.max()) * 100);
+  /** The value limited to the range from 0 to `max`. If `max` is not a positive number, for example when it is not loaded yet, there is no progress. */
+  private readonly _limitedValue = computed<number>(() => (this.max() > 0 ? Math.min(Math.max(this.value(), 0), this.max()) : 0));
+
+  readonly percentValue = computed<number>(() => (this.max() > 0 ? (this._limitedValue() / this.max()) * 100 : 0));
 
   //! accessibility
   readonly ariaLabel = input<string>('');
 
-  readonly ariaValueNow = computed<number>(() => Math.min(Math.max(this.value(), 0), this.max()));
+  readonly ariaValueNow = this._limitedValue;
+  readonly ariaValueMax = computed<number | null>(() => (this.max() > 0 ? this.max() : null));
 
   //! appearance
   readonly appearance = input<ProgressCircleAppearance>(this._DEFAULTS.appearance);

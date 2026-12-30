@@ -2,7 +2,7 @@
   class="ard-progress-circle"
   role="progressbar"
   aria-valuemin="0"
-  [attr.aria-valuemax]="max()"
+  [attr.aria-valuemax]="ariaValueMax()"
   [attr.aria-valuenow]="ariaValueNow()"
   [attr.aria-label]="ariaLabel() || null"
   [ngClass]="ngClasses()"

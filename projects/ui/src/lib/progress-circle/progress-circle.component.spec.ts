@@ -48,6 +48,40 @@ describe('ArdiumProgressCircleComponent', () => {
     expect(circle.getAttribute('aria-valuenow')).toBe('40');
   });
 
+  describe('percentage', () => {
+    const text = (circle: HTMLElement) => circle.querySelector('.ard-progress-circle-value')!.textContent!.trim();
+    const fill = (circle: HTMLElement) =>
+      circle.querySelector<HTMLElement>('.ard-progress-circle-overlay')!.style.getPropertyValue('--ard-_progress-circle-fill-amount');
+
+    const cases = [
+      { value: 3, max: 8, percent: 37.5, text: '38%' },
+      { value: 12, max: 8, percent: 100, text: '100%' },
+      { value: -4, max: 8, percent: 0, text: '0%' },
+      { value: 0, max: 0, percent: 0, text: '0%' },
+      { value: 5, max: 0, percent: 0, text: '0%' },
+      { value: 5, max: -10, percent: 0, text: '0%' },
+    ];
+    for (const { value, max, percent, text: expectedText } of cases) {
+      it(`should be ${percent} when value is ${value} and max is ${max}`, () => {
+        const circle = render({ value, max });
+        expect(fixture.componentInstance.percentValue()).toBe(percent);
+        expect(fixture.componentInstance.getValueContext()).toEqual({ value, max, percentValue: percent, $implicit: percent });
+        expect(text(circle)).toBe(expectedText);
+        expect(fill(circle)).toBe(`${percent}%`);
+
+        render({ reverse: true });
+        expect(fill(circle)).toBe(`${100 - percent}%`);
+      });
+    }
+
+    it('should expose no progress when max is not a positive number', () => {
+      const circle = render({ value: 5, max: 0 });
+      expect(circle.getAttribute('aria-valuenow')).toBe('0');
+      // the default is 100
+      expect(circle.hasAttribute('aria-valuemax')).toBeFalse();
+    });
+  });
+
   it('should have a label only when it is defined', () => {
     const circle = render({});
     expect(circle.hasAttribute('aria-label')).toBeFalse();
