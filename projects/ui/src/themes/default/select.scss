@@ -237,6 +237,13 @@
     .ard-optgroup-children {
       cursor: default;
     }
+    .ard-optgroup.ard-group-disabled {
+      cursor: default;
+
+      > .ard-optgroup-label {
+        opacity: var(--ard-select-dropdown-option-disabled-opacity, 50%);
+      }
+    }
 
     .ard-optgroup-label {
       font-size: var(--ard-select-dropdown-optgroup-label-font-size, 0.875em);

@@ -1,4 +1,4 @@
-import { Overlay, OverlayConfig, OverlayRef, ScrollStrategyOptions } from '@angular/cdk/overlay';
+import { ConnectedPosition, Overlay, OverlayConfig, OverlayRef, ScrollStrategyOptions } from '@angular/cdk/overlay';
 import { TemplatePortal } from '@angular/cdk/portal';
 import { isPlatformBrowser } from '@angular/common';
 import {
@@ -18,10 +18,10 @@ import {
   TemplateRef,
   ViewContainerRef,
   ViewEncapsulation,
+  afterRenderEffect,
   computed,
   contentChild,
   contentChildren,
-  effect,
   inject,
   input,
   model,
@@ -117,7 +117,8 @@ export class ArdiumSelectComponent
   constructor(@Inject(ARD_SELECT_DEFAULTS) defaults: ArdSelectDefaults) {
     super(defaults);
 
-    effect(() => {
+    // has to run after rendering, because inputs of new <ard-option> elements are not available earlier
+    afterRenderEffect(() => {
       this.unselectItemsNotInOptions();
     });
   }
@@ -205,6 +206,10 @@ export class ArdiumSelectComponent
   });
   readonly itemDisplayLimit = input<number, NumberLike>(this._DEFAULTS.itemDisplayLimit, {
     transform: v => coerceNumberProperty(v, this._DEFAULTS.itemDisplayLimit),
+  });
+
+  readonly sortMultipleValues = input<boolean, BooleanLike>(this._DEFAULTS.sortMultipleValues, {
+    transform: v => coerceBooleanProperty(v),
   });
 
   //! function inputs
@@ -501,37 +506,30 @@ export class ArdiumSelectComponent
 
   private dropdownOverlay?: OverlayRef;
 
+  private _getOverlayPositions(): ConnectedPosition[] {
+    const below: ConnectedPosition[] = [
+      { originX: 'start', originY: 'bottom', overlayX: 'start', overlayY: 'top' },
+      { originX: 'end', originY: 'bottom', overlayX: 'end', overlayY: 'top' },
+    ];
+    const above: ConnectedPosition[] = [
+      { originX: 'start', originY: 'top', overlayX: 'start', overlayY: 'bottom' },
+      { originX: 'end', originY: 'top', overlayX: 'end', overlayY: 'bottom' },
+    ];
+    switch (this.dropdownPosition()) {
+      case ArdPanelPosition.Top:
+        return above;
+      case ArdPanelPosition.Bottom:
+        return below;
+      default:
+        return [below[0], above[0], below[1], above[1]];
+    }
+  }
   private _createOverlay(): void {
     const strategy = this.overlay
       .position()
       .flexibleConnectedTo(this.dropdownHost())
       .withFlexibleDimensions(false)
-      .withPositions([
-        {
-          originX: 'start',
-          originY: 'bottom',
-          overlayX: 'start',
-          overlayY: 'top',
-        },
-        {
-          originX: 'start',
-          originY: 'top',
-          overlayX: 'start',
-          overlayY: 'bottom',
-        },
-        {
-          originX: 'end',
-          originY: 'bottom',
-          overlayX: 'end',
-          overlayY: 'top',
-        },
-        {
-          originX: 'end',
-          originY: 'top',
-          overlayX: 'end',
-          overlayY: 'bottom',
-        },
-      ]);
+      .withPositions(this._getOverlayPositions());
 
     const config = new OverlayConfig({
       positionStrategy: strategy,
@@ -733,7 +731,7 @@ export class ArdiumSelectComponent
     this._isMouseBeingUsed.set(true);
   }
   onGroupMouseover(group: ArdOptionGroup): void {
-    if (!this.multiselectable() || this.noGroupActions()) return;
+    if (!this.multiselectable() || this.noGroupActions() || group.disabled) return;
     this.itemStorage.highlightGroup(group);
   }
   onItemMouseOver(event: MouseEvent): void {
@@ -759,12 +757,16 @@ export class ArdiumSelectComponent
     this._isClickedWithin.set(true);
   }
   onGroupClick(group: ArdOptionGroup): void {
-    if (!this.multiselectable() || this.noGroupActions()) return;
-    if (group.children.every(o => o.selected)) {
-      this.unselectItem(...group.children);
+    if (!this.multiselectable() || this.noGroupActions() || group.disabled) return;
+
+    const enabledOptions = group.children.filter(option => !option.disabled);
+    if (enabledOptions.length === 0) return;
+
+    if (enabledOptions.every(option => option.selected)) {
+      this.unselectItem(...enabledOptions);
       return;
     }
-    this.selectItem(...group.children);
+    this.selectItem(...enabledOptions);
 
     this._isClickedWithin.set(true);
   }

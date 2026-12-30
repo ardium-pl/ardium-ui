@@ -1,4 +1,4 @@
-import { computed, effect, Signal, signal, untracked, WritableSignal } from '@angular/core';
+import { afterRenderEffect, computed, Signal, signal, untracked, WritableSignal } from '@angular/core';
 import { arraySignal } from '@ardium-pl/devkit';
 import { isEqual } from 'lodash';
 import { resolvePath } from 'resolve-object-path';
@@ -33,13 +33,15 @@ export interface ItemStorageHost {
   readonly compareWith: Signal<Nullable<CompareWithFn>>;
   readonly multiselectable: Signal<boolean>;
   readonly maxLength: Signal<Nullable<number>>;
+  readonly sortMultipleValues: Signal<boolean>;
   readonly addCustom: Signal<boolean | AddCustomFn<any> | AddCustomFn<Promise<any>>>;
   readonly _componentId: string;
 }
 
 export class ItemStorage {
   constructor(private readonly _ardParentComp: ItemStorageHost) {
-    effect(() => {
+    // has to run after rendering, because inputs of new <ard-option> elements are not available earlier
+    afterRenderEffect(() => {
       this._printValueValidityWarnings(this._valueAsArray());
     });
   }
@@ -140,23 +142,47 @@ export class ItemStorage {
     };
   }
   /**
+   * Groups in which every option has a truthy value under the `groupDisabledFrom` path.
+   */
+  private readonly _disabledGroups = computed<Set<any>>(() => {
+    const path = this._ardParentComp.groupDisabledFrom();
+    const disabledGroups = new Set<any>();
+    const enabledGroups = new Set<any>();
+    if (!path) return disabledGroups;
+
+    for (const item of this._unpopulatedOptions()) {
+      if (!isDefined(item.group) || enabledGroups.has(item.group)) continue;
+
+      if (evaluate(resolvePath(item.itemData, path))) {
+        disabledGroups.add(item.group);
+      } else {
+        enabledGroups.add(item.group);
+        disabledGroups.delete(item.group);
+      }
+    }
+    return disabledGroups;
+  });
+  /**
    * Gets all items.
    */
   readonly options = computed<ArdOption[]>(() =>
     this._unpopulatedOptions().map((item, index) => ({
       ...item,
       index,
+      disabled: item.disabled || this._disabledGroups().has(item.group),
       selected: this._valueAsArray().some(v => this._itemHasValueOf(item, v)),
       highlighted: this._highlightedOptions().some(v => this._itemHasValueOf(item, v.value)),
     }))
   );
-  private readonly _unpopulatedOptionsByValue = computed<Map<any, ArdOption>>(() => {
-    const map = new Map<any, ArdOption>();
-    for (const item of this._unpopulatedOptions()) {
-      map.set(item.value, item);
-    }
-    return map;
-  });
+  private readonly _unpopulatedOptionValues = computed<Set<any>>(
+    () => new Set(this._unpopulatedOptions().map(item => item.value))
+  );
+  /**
+   * Whether there are any options other than the ones added by the user. If not, the options are most likely not loaded yet.
+   */
+  private readonly _areOptionsProvided = computed<boolean>(
+    () => this._mappedOptionsFromInput().length > 0 || this._mappedOptionsFromComponents().length > 0
+  );
 
   private _itemHasValueOf(option: ArdOption, valueToCompare: any): boolean {
     let findBy: (item: ArdOption) => boolean;
@@ -169,7 +195,11 @@ export class ItemStorage {
     return findBy(option);
   }
   private _valueExistsInOptions(value: any): boolean {
-    return this._unpopulatedOptionsByValue().has(value);
+    if (this._unpopulatedOptionValues().has(value)) return true;
+    // values equal according to [compareWith] do not have to be the same reference
+    return (
+      isDefined(this._ardParentComp.compareWith()) && this._unpopulatedOptions().some(item => this._itemHasValueOf(item, value))
+    );
   }
 
   //! value
@@ -187,8 +217,23 @@ export class ItemStorage {
     }
   }
   private _addItemsToValue(items: any[]): void {
-    const newValue = this._ardParentComp.multiselectable() ? [...this._valueAsArray(), ...items] : items;
-    this._setValue(newValue);
+    if (!this._ardParentComp.multiselectable()) {
+      this._setValue(items);
+      return;
+    }
+    const newValue = [...this._valueAsArray(), ...items];
+    this._setValue(this._ardParentComp.sortMultipleValues() ? this._sortByOptionOrder(newValue) : newValue);
+  }
+  private _sortByOptionOrder(values: any[]): any[] {
+    const options = this.options();
+    const getOrder = (value: any) => {
+      const index = options.findIndex(item => this._itemHasValueOf(item, value));
+      return index === -1 ? options.length : index;
+    };
+    return values
+      .map(value => ({ value, order: getOrder(value) }))
+      .sort((a, b) => a.order - b.order)
+      .map(({ value }) => value);
   }
 
   private _itemsToValue(items: ArdOption[]): any[] {
@@ -244,7 +289,7 @@ export class ItemStorage {
         );
         return;
       }
-      if (!this._valueExistsInOptions(v)) {
+      if (this._areOptionsProvided() && !this._valueExistsInOptions(v)) {
         console.warn(`ARD-WA${this._ardParentComp._componentId}1: The value "${v}" does not match any of the available options.`);
         return;
       }
@@ -261,9 +306,10 @@ export class ItemStorage {
     if (!searchTerm) return null;
 
     const searchFn = this._ardParentComp.searchFn();
+    const isCaseSensitive = this._ardParentComp.searchCaseSensitive();
 
     const results = this.options().map(item => {
-      const searchResult = searchFn(searchTerm, item);
+      const searchResult = searchFn(searchTerm, item, isCaseSensitive);
       return {
         item,
         matches: searchResult[0],
@@ -295,7 +341,7 @@ export class ItemStorage {
         group = {
           label: item.group?.toString?.() ?? String(item.group),
           children: [],
-          disabled: false,
+          disabled: this._disabledGroups().has(item.group),
         };
         groupMap.set(item.group, group);
       }
@@ -365,44 +411,29 @@ export class ItemStorage {
   }
 
   selectItem(...items: ArdOption[]): [any[], any[], any[]] {
-    if (this.isItemLimitReached()) {
-      return [[], [], this._itemsToValue(items)];
-    }
+    const itemsToSelect = items.filter(item => !item.selected);
+    const itemsLeftUntilLimit = Math.max(this.itemsLeftUntilLimit(), 0);
 
-    const itemsLeftUntilLimit = this.itemsLeftUntilLimit();
-    let itemsSelectedCount = 0;
-    const itemsToAdd = new Set<any>();
-    const itemsSelected: any[] = [];
+    const itemsSelected = this._itemsToValue(itemsToSelect.slice(0, itemsLeftUntilLimit));
+    const itemsFailedToSelect = this._itemsToValue(itemsToSelect.slice(itemsLeftUntilLimit));
 
-    for (const item of items) {
-      if (item.selected) continue;
-      itemsSelectedCount++;
-      if (itemsSelectedCount > itemsLeftUntilLimit) {
-        break;
-      }
-      itemsSelected.push(item.value);
-      itemsToAdd.add(item.value);
+    if (itemsSelected.length === 0) {
+      return [[], [], itemsFailedToSelect];
     }
-    const itemsFailedToSelect = items.slice(itemsSelectedCount);
 
     const itemsUnselected = this._ardParentComp.multiselectable() ? [] : this._valueAsArray();
+    this._addItemsToValue(itemsSelected);
 
-    if (itemsSelected.length > 0) {
-      this._addItemsToValue([...itemsToAdd]);
-    }
-    return [itemsSelected, itemsUnselected, this._itemsToValue(itemsFailedToSelect)];
+    return [itemsSelected, itemsUnselected, itemsFailedToSelect];
   }
   unselectItem(...items: ArdOption[]): any[] {
-    const itemsValue = this._itemsToValue(items);
-    const itemsToRemove = new Set(itemsValue);
-
-    this._setValue(this._valueAsArray().filter(value => !itemsToRemove.has(value)));
+    this._setValue(this._valueAsArray().filter(value => !items.some(item => this._itemHasValueOf(item, value))));
 
     if (!this._lastHighlightedOption()) {
       this._lastHighlightedOption.set(items.last());
     }
 
-    return itemsValue;
+    return this._itemsToValue(items);
   }
   toggleItem(item: ArdOption): void {
     if (item.selected) {
@@ -412,22 +443,24 @@ export class ItemStorage {
     this.selectItem(item);
   }
   unselectItemsNotInOptions(): any[] {
-    this._unpopulatedOptions(); // trigger effect
+    // run again only when the options change
+    this._unpopulatedOptions();
+    // an empty list usually means that the options are still being loaded, so the value needs to be kept
+    if (!this._areOptionsProvided()) return [];
 
-    const value = untracked(() => this._valueAsArray());
-    const valuesToUnselect = value.filter(item => !this._valueExistsInOptions(item));
+    return untracked(() => {
+      const value = this._valueAsArray();
+      const valuesToUnselect = value.filter(item => !this._valueExistsInOptions(item));
+      if (valuesToUnselect.length === 0) return [];
 
-    if (valuesToUnselect.length > 0) {
       console.warn(
         `ARD-WA${this._ardParentComp._componentId}3: Available options have changed and the following selected values are no longer available and have been unselected: ${valuesToUnselect.join(', ')}`
       );
-
       const itemsToRemove = new Set(valuesToUnselect);
-      untracked(() => this._setValue(value.filter(value => !itemsToRemove.has(value))));
+      this._setValue(value.filter(item => !itemsToRemove.has(item)));
 
       return valuesToUnselect;
-    }
-    return [];
+    });
   }
 
   //! highlighting

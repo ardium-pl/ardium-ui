@@ -53,8 +53,10 @@ export type GroupByFn = (item: any) => any;
  *
  * Should return a tuple where the first value is a boolean indicating if the item matches the search term,
  * and the second value is a boolean indicating if the match is an exact match (used for auto-highlighting).
+ *
+ * The search term is converted to lowercase, unless `caseSensitive` is `true`.
  */
-export type SearchFn = (searchTerm: string, item: ArdOption) => [boolean, boolean];
+export type SearchFn = (searchTerm: string, item: ArdOption, caseSensitive?: boolean) => [boolean, boolean];
 /**
  * Function used to compare a value with an option's value to determine if they are considered equal.
  */

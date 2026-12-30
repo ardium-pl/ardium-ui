@@ -1,3 +1,18 @@
+## v5.1.1
+
+- Select was removing the selected value if it was set before the options were loaded
+- Select was removing selected values equal to an option according to `[compareWith]`, but not being the same object
+- Adding `<ard-option>` elements to Select after it was rendered, for example using `@for`, was throwing the `NG0950` error
+- Selected values could not be unselected if they were equal to an option only according to `[compareWith]`
+- Select's `[groupDisabledFrom]` had no effect. Now a group is disabled if the property is truthy in all of its options
+- Clicking a group label in Select was also selecting disabled options
+- Select's `[dropdownPosition]` had no effect
+- Select's `sortMultipleValues` default had no effect. Now it sorts the selected values in the order of the options
+- Select's `ard-item-limit-reached-tmp` template was never displayed
+- Select's `[searchCaseSensitive]` was not working with the built-in search functions. `SearchFn` now receives `caseSensitive` as the third argument
+- Select's `(failedToAdd)` was not emitted when only some of the options could be added
+- Select's `(remove)` and `(failedToAdd)` were emitted when clicking an option that was already selected
+
 ## v5.1.0
 
 - `[filter]` input wasn't being passed down to the calendar popup in all date inputs

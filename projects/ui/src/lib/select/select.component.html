@@ -195,6 +195,12 @@
     (scroll)="scrollEvent.emit($event)"
     (scrollToEnd)="scrollToEndEvent.emit($event)"
   >
+    @if (itemLimitReachedTemplate() && multiselectable() && itemStorage.isItemLimitReached()) {
+      <ng-template
+        [ngTemplateOutlet]="itemLimitReachedTemplate()!.template"
+        [ngTemplateOutletContext]="getItemLimitContext()"
+      />
+    }
     @if (!shouldShowNoItemsFound()) {
       @for (group of itemStorage.groups(); track $index) {
         @let groupIndex = $index;
